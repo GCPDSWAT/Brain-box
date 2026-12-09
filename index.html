@@ -1,0 +1,3033 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VEX CHAT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #0B0C0E;
+            --bg-rail: #111214;
+            --bg-sidebar: #18191C;
+            --bg-chat: #1E1F22;
+            --bg-elevated: #26282C;
+            --bg-hover: #2B2D31;
+            --bg-active: #32353B;
+            --orange-primary: #FF5E1A;
+            --orange-hover: #FF7336;
+            --orange-muted: rgba(255, 94, 26, 0.14);
+            --border-subtle: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        code, pre {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Sleek Discord-grade scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #111214;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0B0C0E;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Carbon subtle grid for Auth screen */
+        .carbon-bg {
+            background-color: #0B0C0E;
+            background-image: 
+                radial-gradient(circle at 82% 18%, rgba(255, 94, 26, 0.14), transparent 42%),
+                radial-gradient(circle at 15% 85%, rgba(255, 94, 26, 0.08), transparent 45%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        }
+
+        /* Discord server rail pill physics */
+        .server-pill {
+            transition: height 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+        }
+        .server-item:hover .server-pill {
+            height: 20px !important;
+            opacity: 1 !important;
+        }
+        .server-item.active .server-pill {
+            height: 40px !important;
+            opacity: 1 !important;
+        }
+        .server-box {
+            transition: border-radius 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, color 0.15s ease;
+        }
+        .server-item:hover .server-box,
+        .server-item.active .server-box {
+            border-radius: 16px;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes voicePulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 94, 26, 0.7); }
+            70% { box-shadow: 0 0 0 7px rgba(255, 94, 26, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 94, 26, 0); }
+        }
+
+        .animate-msg { animation: fadeUp 0.16s ease-out forwards; }
+        .animate-pop { animation: scaleIn 0.14s ease-out forwards; }
+        .animate-voice { animation: voicePulse 1.5s infinite; }
+    </style>
+</head>
+<body class="bg-[#111214] text-[#F2F3F5] antialiased overflow-hidden select-none h-screen w-screen">
+
+    <!-- =======================================================================
+         1. WORKING LOGIN & REGISTRATION SCREEN (PERSISTED IN LOCALSTORAGE)
+         ======================================================================= -->
+    <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center carbon-bg p-4 overflow-y-auto">
+        <div class="w-full max-w-[860px] bg-[#18191C] border border-white/[0.08] rounded-xl shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden grid grid-cols-1 md:grid-cols-12 animate-pop">
+            
+            <!-- Left Authentication Form -->
+            <div class="md:col-span-7 p-6 sm:p-9">
+                <!-- Brand Header -->
+                <div class="flex items-center gap-2.5 mb-6">
+                    <div class="w-9 h-9 rounded-lg bg-[#FF5E1A] flex items-center justify-center shadow-[0_0_20px_rgba(255,94,26,0.35)]">
+                        <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M4 4h4.5l3.5 9.2L15.5 4H20l-6.2 16h-3.6L4 4z"/>
+                        </svg>
+                    </div>
+                    <span class="font-extrabold tracking-tight text-lg text-white">VEX CHAT</span>
+                </div>
+
+                <h1 id="auth-heading" class="text-2xl font-bold text-white tracking-tight">Welcome back</h1>
+                <p id="auth-subheading" class="text-sm text-[#949BA4] mt-1">Sign in with your account credentials to continue.</p>
+
+                <!-- Switcher Tabs -->
+                <div class="grid grid-cols-2 bg-[#111214] p-1 rounded-lg mt-5 border border-white/[0.06]">
+                    <button type="button" id="tab-signin" onclick="setAuthMode('signin')" class="py-2 text-xs font-semibold rounded-md bg-[#26282C] text-white shadow transition">
+                        Sign In
+                    </button>
+                    <button type="button" id="tab-register" onclick="setAuthMode('register')" class="py-2 text-xs font-semibold rounded-md text-[#949BA4] hover:text-white transition">
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- Error Alert Box -->
+                <div id="auth-error" class="hidden mt-4 px-3.5 py-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-400 font-medium"></div>
+
+                <!-- Auth Form -->
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="mt-4 space-y-3.5">
+                    <!-- Display Name (Register Only) -->
+                    <div id="wrap-displayname" class="hidden">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1.5">
+                            Display Name <span class="text-[#FF5E1A]">*</span>
+                        </label>
+                        <input id="reg-displayname" type="text" maxlength="24" placeholder="How others see you"
+                            class="w-full px-3.5 py-2.5 rounded-lg bg-[#111214] border border-white/[0.08] text-sm text-white placeholder-[#5C6069] focus:outline-none focus:border-[#FF5E1A] transition">
+                    </div>
+
+                    <!-- Username (Register Only) -->
+                    <div id="wrap-username" class="hidden">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1.5">
+                            Username <span class="text-[#FF5E1A]">*</span>
+                        </label>
+                        <input id="reg-username" type="text" maxlength="20" placeholder="unique_handle"
+                            class="w-full px-3.5 py-2.5 rounded-lg bg-[#111214] border border-white/[0.08] text-sm text-white placeholder-[#5C6069] focus:outline-none focus:border-[#FF5E1A] transition">
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label id="auth-identifier-label" class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1.5">
+                            Email or Username <span class="text-[#FF5E1A]">*</span>
+                        </label>
+                        <input id="auth-email" type="text" required placeholder="you@domain.com or username"
+                            class="w-full px-3.5 py-2.5 rounded-lg bg-[#111214] border border-white/[0.08] text-sm text-white placeholder-[#5C6069] focus:outline-none focus:border-[#FF5E1A] transition">
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1.5">
+                            Password <span class="text-[#FF5E1A]">*</span>
+                        </label>
+                        <div class="relative">
+                            <input id="auth-password" type="password" required minlength="4" placeholder="••••••••"
+                                class="w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-[#111214] border border-white/[0.08] text-sm text-white placeholder-[#5C6069] focus:outline-none focus:border-[#FF5E1A] transition">
+                            <button type="button" onclick="toggleAuthPasswordVisibility()" title="Show/Hide Password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#949BA4] hover:text-white p-1">
+                                <svg id="auth-eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Profile Picture Upload (Register Only) -->
+                    <div id="wrap-avatar-upload" class="hidden pt-1">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1.5">
+                            Profile Picture (From Your Files)
+                        </label>
+                        <div class="flex items-center gap-3 p-2.5 rounded-lg bg-[#111214] border border-white/[0.08]">
+                            <div id="reg-avatar-preview" class="w-11 h-11 rounded-full bg-[#26282C] border border-white/10 flex items-center justify-center overflow-hidden shrink-0 text-sm font-bold text-[#FF5E1A]">
+                                VX
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <label for="reg-avatar-file" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#26282C] hover:bg-[#32353B] text-xs font-semibold text-white cursor-pointer transition border border-white/[0.06]">
+                                    <svg class="w-3.5 h-3.5 text-[#FF5E1A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                                    </svg>
+                                    Choose Image
+                                </label>
+                                <input id="reg-avatar-file" type="file" accept="image/*" onchange="handleAuthFileUpload(event)" class="hidden">
+                                <p id="reg-file-name" class="text-[11px] text-[#949BA4] truncate mt-1">PNG, JPG, GIF, or WEBP</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="auth-submit-btn" class="w-full py-2.5 mt-2 rounded-lg bg-[#FF5E1A] hover:bg-[#FF7336] active:scale-[0.99] text-black font-bold text-sm transition shadow-[0_4px_20px_rgba(255,94,26,0.28)]">
+                        Log In
+                    </button>
+                </form>
+
+                <!-- Mobile/Compact Saved Accounts Quick-Switch -->
+                <div id="mobile-saved-accounts-box" class="hidden md:hidden mt-4 pt-4 border-t border-white/[0.06]">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#949BA4] mb-2">Saved Accounts on This Device</div>
+                    <div id="mobile-saved-accounts-list" class="space-y-1.5"></div>
+                </div>
+
+                <!-- Saved Accounts Quick-Switch / Demo Access -->
+                <div class="mt-5 pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs text-[#949BA4]">Testing without an account?</span>
+                    <button type="button" onclick="loginWithDemoAccount()" class="text-xs font-semibold text-[#FF5E1A] hover:text-[#FF7336] transition">
+                        Continue with Demo Account &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Identity & Status Panel -->
+            <div class="hidden md:flex md:col-span-5 bg-[#111214] border-l border-white/[0.06] p-8 flex-col justify-between relative">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FF5E1A]/10 border border-[#FF5E1A]/25 text-[11px] font-semibold text-[#FF5E1A]">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#FF5E1A]"></span>
+                        VEX NETWORK ONLINE
+                    </span>
+                    <h2 class="text-lg font-bold text-white mt-4 leading-snug">Direct messaging, voice channels, and built-in VEX AI.</h2>
+                    <p class="text-xs text-[#949BA4] mt-2 leading-relaxed">
+                        Your account, custom profile picture, friend list, and workspace channels are saved locally in your browser.
+                    </p>
+                </div>
+
+                <!-- Saved Accounts List (if user registered before) -->
+                <div id="saved-accounts-box" class="hidden my-4">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#949BA4] mb-2">Saved on this device</div>
+                    <div id="saved-accounts-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+                </div>
+
+                <!-- Clean Feature Checklist -->
+                <div class="space-y-2.5 pt-4 border-t border-white/[0.06] text-xs text-[#B5BAC1]">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded bg-[#18191C] border border-white/[0.06] flex items-center justify-center text-[#FF5E1A] font-bold">1</span>
+                        <span>Custom profile image upload</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded bg-[#18191C] border border-white/[0.06] flex items-center justify-center text-[#FF5E1A] font-bold">2</span>
+                        <span>Dedicated VEX AI assistant</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded bg-[#18191C] border border-white/[0.06] flex items-center justify-center text-[#FF5E1A] font-bold">3</span>
+                        <span>Friend requests & private DMs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         2. MAIN DISCORD-LAYOUT APPLICATION SHELL
+         ======================================================================= -->
+    <div id="app-shell" class="hidden h-screen w-screen flex overflow-hidden bg-[#1E1F22]">
+
+        <!-- COLUMN 1: FAR-LEFT SERVER RAIL (72px) -->
+        <nav aria-label="Servers" class="w-[72px] shrink-0 bg-[#111214] flex flex-col items-center py-3 gap-2 overflow-y-auto no-scrollbar z-30 border-r border-white/[0.04]">
+            <!-- Direct Messages / Home Button -->
+            <div id="rail-home" onclick="switchToHome()" class="server-item active relative w-full flex items-center justify-center cursor-pointer group">
+                <span class="server-pill absolute left-0 w-1 h-10 bg-[#FF5E1A] rounded-r-full"></span>
+                <div class="server-box w-12 h-12 rounded-[16px] bg-[#FF5E1A] text-black flex items-center justify-center shadow-[0_4px_16px_rgba(255,94,26,0.3)]">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M4 4h4.5l3.5 9.2L15.5 4H20l-6.2 16h-3.6L4 4z"/>
+                    </svg>
+                </div>
+                <div class="pointer-events-none opacity-0 group-hover:opacity-100 transition fixed left-[78px] px-3 py-1.5 rounded-md bg-[#0B0C0E] text-white text-xs font-semibold shadow-xl border border-white/10 whitespace-nowrap z-50">
+                    Direct Messages
+                </div>
+            </div>
+
+            <!-- VEX Arcade & Unblocked Browser Hub Button -->
+            <div id="rail-arcade" onclick="switchToArcade()" class="server-item relative w-full flex items-center justify-center cursor-pointer group">
+                <span class="server-pill absolute left-0 w-1 h-0 opacity-0 bg-[#FF5E1A] rounded-r-full"></span>
+                <div class="server-box w-12 h-12 rounded-[24px] bg-[#1E1F22] hover:bg-[#FF5E1A] text-[#FF5E1A] hover:text-black flex items-center justify-center shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="pointer-events-none opacity-0 group-hover:opacity-100 transition fixed left-[78px] px-3 py-1.5 rounded-md bg-[#0B0C0E] text-white text-xs font-semibold shadow-xl border border-white/10 whitespace-nowrap z-50">
+                    VEX Arcade & Browsers
+                </div>
+            </div>
+
+            <div class="w-8 h-[2px] rounded-full bg-[#26282C] my-0.5"></div>
+
+            <!-- User's Server List -->
+            <div id="server-rail-list" class="w-full flex flex-col items-center gap-2"></div>
+
+            <!-- Add Server Button -->
+            <div onclick="openCreateServerModal()" class="server-item relative w-full flex items-center justify-center cursor-pointer group mt-0.5">
+                <div class="server-box w-12 h-12 rounded-[24px] bg-[#1E1F22] hover:bg-[#FF5E1A] text-[#FF5E1A] hover:text-black flex items-center justify-center transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </div>
+                <div class="pointer-events-none opacity-0 group-hover:opacity-100 transition fixed left-[78px] px-3 py-1.5 rounded-md bg-[#0B0C0E] text-white text-xs font-semibold shadow-xl border border-white/10 whitespace-nowrap z-50">
+                    Add a Server
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Drawer Backdrop -->
+        <div id="mobile-backdrop" onclick="closeMobileDrawers()" class="fixed inset-0 bg-black/70 z-20 hidden lg:hidden"></div>
+
+        <!-- COLUMN 2: SECONDARY SIDEBAR (CHANNELS OR DMs + USER DOCK) -->
+        <aside id="left-sidebar" class="fixed lg:static inset-y-0 left-[72px] lg:left-0 w-60 shrink-0 bg-[#18191C] flex flex-col justify-between z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 border-r border-white/[0.05]">
+            
+            <!-- Top Header (Search button in Home, Server Title in Server) -->
+            <div id="sidebar-top-bar" class="h-12 px-3 flex items-center justify-between border-b border-[#111214] shrink-0">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Scrollable Content (Friends + DMs OR Server Channels) -->
+            <div id="sidebar-scroll-area" class="flex-1 overflow-y-auto px-2 py-2.5 space-y-3">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Active Voice Connection Status Bar -->
+            <div id="voice-status-panel" class="hidden bg-[#141518] border-t border-white/[0.06] px-3 py-2.5">
+                <div class="flex items-center justify-between">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 text-[#FF5E1A] text-xs font-bold">
+                            <span class="w-2 h-2 rounded-full bg-[#FF5E1A] animate-ping"></span>
+                            <span>Voice Connected</span>
+                        </div>
+                        <div id="voice-status-sub" class="text-[11px] text-[#949BA4] truncate mt-0.5">Lounge / VEX Workspace</div>
+                    </div>
+                    <button onclick="disconnectVoice()" title="Disconnect" class="p-1.5 rounded-md bg-white/[0.05] hover:bg-red-500/20 text-[#B5BAC1] hover:text-red-400 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 8l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M5 3a2 2 0 00-2 2v1c0 8.284 6.716 15 15 15h1a2 2 0 002-2v-3.28a1 1 0 00-.684-.948l-4.493-1.498a1 1 0 00-1.21.502l-1.13 2.257a11.042 11.042 0 01-5.516-5.517l2.257-1.128a1 1 0 00.502-1.21L9.228 3.683A1 1 0 008.279 3H5z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom User Profile Dock -->
+            <div class="h-[52px] bg-[#111214] px-2 flex items-center justify-between gap-1 shrink-0 border-t border-white/[0.04]">
+                <div onclick="toggleStatusPicker()" class="flex items-center gap-2 p-1 rounded-md hover:bg-[#26282C] cursor-pointer min-w-0 flex-1 transition">
+                    <div class="relative shrink-0">
+                        <div id="dock-avatar-wrap" class="w-8 h-8 rounded-full bg-[#26282C] overflow-hidden flex items-center justify-center text-xs font-bold text-white">
+                            <!-- Avatar injected by JS -->
+                        </div>
+                        <span id="dock-status-indicator" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#111214]"></span>
+                    </div>
+                    <div class="min-w-0 leading-tight">
+                        <div id="dock-display-name" class="text-[13px] font-semibold text-white truncate">User</div>
+                        <div id="dock-username-sub" class="text-[11px] text-[#949BA4] truncate">@user</div>
+                    </div>
+                </div>
+
+                <!-- Mic / Deafen / Settings -->
+                <div class="flex items-center shrink-0">
+                    <button id="btn-mic" onclick="toggleMute()" title="Mute" class="p-1.5 rounded text-[#B5BAC1] hover:text-white hover:bg-[#26282C] transition">
+                        <svg id="svg-mic-on" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                        </svg>
+                        <svg id="svg-mic-off" class="w-[18px] h-[18px] text-red-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                        </svg>
+                    </button>
+                    <button id="btn-deafen" onclick="toggleDeafen()" title="Deafen" class="p-1.5 rounded text-[#B5BAC1] hover:text-white hover:bg-[#26282C] transition">
+                        <svg id="svg-deafen-on" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0118 0v6"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/>
+                        </svg>
+                        <svg id="svg-deafen-off" class="w-[18px] h-[18px] text-red-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+                        </svg>
+                    </button>
+                    <button onclick="openSettingsModal()" title="User Settings" class="p-1.5 rounded text-[#B5BAC1] hover:text-white hover:bg-[#26282C] transition">
+                        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status Picker Popover -->
+            <div id="status-picker" class="hidden absolute bottom-14 left-2 w-52 bg-[#111214] border border-white/10 rounded-lg shadow-2xl p-1.5 z-50 animate-pop">
+                <button onclick="updateStatus('online')" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded hover:bg-[#26282C] text-xs font-medium text-white">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Online
+                </button>
+                <button onclick="updateStatus('idle')" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded hover:bg-[#26282C] text-xs font-medium text-white">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Idle
+                </button>
+                <button onclick="updateStatus('dnd')" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded hover:bg-[#26282C] text-xs font-medium text-white">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Do Not Disturb
+                </button>
+                <button onclick="updateStatus('invisible')" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded hover:bg-[#26282C] text-xs font-medium text-[#949BA4]">
+                    <span class="w-2.5 h-2.5 rounded-full bg-zinc-500"></span> Invisible
+                </button>
+            </div>
+        </aside>
+
+        <!-- COLUMN 3: MAIN VIEWPORT (FRIENDS DASHBOARD, CHAT VIEW, OR ARCADE HUB) -->
+        <main class="flex-1 flex flex-col min-w-0 bg-[#1E1F22] relative">
+            
+            <!-- Top Navigation Header -->
+            <header id="main-header" class="h-12 px-4 flex items-center justify-between border-b border-[#111214] shrink-0 bg-[#1E1F22]">
+                <!-- Populated dynamically based on active view -->
+            </header>
+
+            <!-- VIEW A: DISCORD FRIENDS & ADD FRIEND DASHBOARD -->
+            <div id="friends-view" class="hidden flex-1 flex flex-col overflow-hidden">
+                <div id="friends-subview-content" class="flex-1 overflow-y-auto p-5 sm:p-7 max-w-4xl w-full"></div>
+            </div>
+
+            <!-- VIEW B: CHANNEL OR DIRECT MESSAGE CHAT -->
+            <div id="chat-view" class="flex-1 flex flex-col min-h-0">
+                <!-- Active Voice Stage (shown when connected to voice) -->
+                <div id="voice-stage" class="hidden bg-[#141518] border-b border-white/[0.06] p-4 shrink-0">
+                    <div class="max-w-2xl mx-auto">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-[#FF5E1A]"></span>
+                                <span id="voice-stage-title" class="text-xs font-bold uppercase tracking-wider text-white">Lounge</span>
+                            </div>
+                            <button onclick="disconnectVoice()" class="px-2.5 py-1 rounded bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-xs font-semibold transition">
+                                Disconnect
+                            </button>
+                        </div>
+                        <div id="voice-stage-users" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- Scrollable Message History -->
+                <div id="message-list" class="flex-1 overflow-y-auto px-4 pt-4 pb-4 space-y-0.5"></div>
+
+                <!-- Typing Indicator -->
+                <div id="typing-bar" class="h-5 px-5 flex items-center gap-2 text-xs text-[#949BA4] opacity-0 transition-opacity">
+                    <span class="inline-flex gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#FF5E1A] animate-bounce"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#FF5E1A] animate-bounce" style="animation-delay: 150ms"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#FF5E1A] animate-bounce" style="animation-delay: 300ms"></span>
+                    </span>
+                    <span id="typing-label" class="font-medium">VEX AI is thinking...</span>
+                </div>
+
+                <!-- Message Input Box -->
+                <div class="px-4 pb-5 pt-1 shrink-0">
+                    <form onsubmit="handleSendMessage(event)" class="bg-[#2B2D31] rounded-lg px-3.5 py-2.5 flex items-center gap-3 border border-white/[0.05] focus-within:border-[#FF5E1A]/50 transition">
+                        <button type="button" onclick="triggerChatImageUpload()" title="Upload Image" class="w-6 h-6 rounded-full bg-[#4E5058] hover:bg-[#FF5E1A] text-[#1E1F22] flex items-center justify-center shrink-0 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                        </button>
+                        <input id="chat-image-input" type="file" accept="image/*" onchange="handleChatImageSelected(event)" class="hidden">
+
+                        <input id="message-input" type="text" autocomplete="off" placeholder="Message VEX AI"
+                            class="flex-1 bg-transparent text-sm text-[#F2F3F5] placeholder-[#6D727B] focus:outline-none min-w-0">
+
+                        <button type="submit" title="Send Message" class="p-1.5 rounded-md bg-[#FF5E1A] hover:bg-[#FF7336] text-black transition shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- VIEW C: VEX ARCADE & UNBLOCKED BROWSERS HUB -->
+            <div id="arcade-view" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden bg-[#1E1F22]">
+                <!-- Arcade Overview Grid -->
+                <div id="arcade-hub-grid" class="flex-1 overflow-y-auto p-5 sm:p-7 space-y-8">
+                    <!-- Section 1: Unblocked Browsers & Web Portals -->
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-[#FF5E1A]"></span>
+                                    <h2 class="text-base font-bold uppercase tracking-wider text-white">Browsers & Unblocked Portals</h2>
+                                </div>
+                                <p class="text-xs text-[#949BA4] mt-0.5">Launch directly inside VEX CHAT or open in a cloaked <code class="text-[#FF5E1A]">about:blank</code> tab.</p>
+                            </div>
+                            <button onclick="openAddPortalModal()" class="px-3.5 py-2 rounded-lg bg-[#FF5E1A] hover:bg-[#FF7336] text-black text-xs font-bold transition shadow-[0_4px_16px_rgba(255,94,26,0.25)]">
+                                + Add Custom Link
+                            </button>
+                        </div>
+                        <div id="arcade-portals-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                    </div>
+
+                    <!-- Section 2: Built-In Native HTML5 Games -->
+                    <div>
+                        <div class="mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                <h2 class="text-base font-bold uppercase tracking-wider text-white">Built-In Native HTML5 Games (100% Offline / Unblocked)</h2>
+                            </div>
+                            <p class="text-xs text-[#949BA4] mt-0.5">Runs directly inside the VEX engine with zero external connections.</p>
+                        </div>
+                        <div id="arcade-native-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+                    </div>
+                </div>
+
+                <!-- Active Game / Embedded Portal Stage -->
+                <div id="arcade-player-stage" class="hidden flex-1 flex flex-col min-h-0 bg-[#0B0C0E]">
+                    <div class="h-11 px-4 bg-[#111214] border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <button onclick="exitArcadeStage()" class="px-2.5 py-1 rounded bg-[#26282C] hover:bg-[#32353B] text-xs font-semibold text-white transition">
+                                &larr; Back to Hub
+                            </button>
+                            <span id="stage-active-title" class="text-sm font-bold text-white truncate">Maritime Simulator</span>
+                            <span id="stage-active-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FF5E1A]/20 text-[#FF5E1A]">LIVE</span>
+                        </div>
+                        <div id="stage-external-controls" class="hidden flex items-center gap-2 shrink-0">
+                            <button onclick="launchActivePortalBlank()" class="px-2.5 py-1 rounded bg-[#FF5E1A] hover:bg-[#FF7336] text-black text-xs font-bold transition">
+                                Open about:blank
+                            </button>
+                            <button onclick="openEditActivePortal()" class="px-2.5 py-1 rounded bg-[#26282C] hover:bg-[#32353B] text-xs font-semibold text-[#DBDEE1] transition">
+                                Edit URL
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Embedded Web Portal Frame -->
+                    <div id="stage-iframe-wrap" class="hidden flex-1 flex flex-col relative bg-[#0B0C0E]">
+                        <div class="px-4 py-2 bg-[#18191C] border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs text-[#949BA4]">
+                            <span>If a site refuses to embed inside a frame (X-Frame-Options), click <strong class="text-white">Open Direct Tab</strong> on the right.</span>
+                            <a id="stage-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded bg-[#26282C] hover:bg-[#FF5E1A] text-white hover:text-black font-bold transition">
+                                Open Direct Tab &nearr;
+                            </a>
+                        </div>
+                        <iframe id="arcade-iframe" class="w-full flex-1 border-0 bg-black" allow="fullscreen; autoplay; gamepad; pointer-lock" allowfullscreen></iframe>
+                    </div>
+
+                    <!-- Built-In HTML5 Canvas Engine -->
+                    <div id="stage-canvas-wrap" class="hidden flex-1 flex flex-col min-h-0 relative">
+                        <div id="canvas-hud" class="px-4 py-2 bg-[#141518] border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs text-[#DBDEE1]"></div>
+                        <div class="flex-1 relative min-h-0 flex items-center justify-center bg-[#08090B]">
+                            <canvas id="vex-game-canvas" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- COLUMN 4: RIGHT MEMBER SIDEBAR (240px) — ONLY YOU, VEX AI, AND YOUR ADDED FRIENDS -->
+        <aside id="right-sidebar" class="fixed lg:static inset-y-0 right-0 w-60 shrink-0 bg-[#18191C] border-l border-white/[0.05] overflow-y-auto px-3 py-4 z-30 transform translate-x-full lg:translate-x-0 transition-transform duration-200">
+            <div id="member-roster" class="space-y-5"></div>
+        </aside>
+    </div>
+
+    <!-- =======================================================================
+         3. USER PROFILE POPOUT CARD
+         ======================================================================= -->
+    <div id="profile-popout" class="hidden fixed z-50 w-72 bg-[#111214] border border-white/10 rounded-xl shadow-[0_16px_48px_rgba(0,0,0,0.85)] overflow-hidden animate-pop">
+        <div class="h-14 bg-gradient-to-r from-[#FF5E1A] to-[#992B00]"></div>
+        <div class="px-4 pb-4 relative">
+            <div class="relative -mt-8 mb-2 inline-block">
+                <div id="popout-avatar" class="w-16 h-16 rounded-full bg-[#18191C] border-[4px] border-[#111214] overflow-hidden flex items-center justify-center text-lg font-bold text-white"></div>
+                <span id="popout-status" class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-[3px] border-[#111214]"></span>
+            </div>
+            <div class="bg-[#18191C] rounded-lg p-3 border border-white/[0.06]">
+                <div class="flex items-center gap-1.5">
+                    <span id="popout-name" class="font-bold text-white text-sm">User</span>
+                    <span id="popout-badge" class="hidden text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#FF5E1A] text-black">AI</span>
+                </div>
+                <div id="popout-handle" class="text-xs text-[#949BA4] mt-0.5">@user</div>
+                <div class="mt-2.5 pt-2.5 border-t border-white/[0.06]">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-[#949BA4] mb-1">About</div>
+                    <p id="popout-bio" class="text-xs text-[#DBDEE1] leading-relaxed"></p>
+                </div>
+                <div id="popout-dm-box" class="mt-3">
+                    <input id="popout-dm-input" onkeydown="if(event.key==='Enter') sendPopoutDm()" type="text" placeholder="Send a message..." class="w-full px-2.5 py-1.5 rounded bg-[#111214] border border-white/[0.08] text-xs text-white placeholder-[#6D727B] focus:outline-none focus:border-[#FF5E1A]">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         4. CREATE SERVER MODAL
+         ======================================================================= -->
+    <div id="create-server-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md bg-[#18191C] border border-white/10 rounded-xl shadow-2xl overflow-hidden animate-pop">
+            <div class="p-6">
+                <h3 class="text-lg font-bold text-white text-center">Create a Server</h3>
+                <p class="text-xs text-[#949BA4] text-center mt-1">Give your workspace a name. You can customize channels anytime.</p>
+
+                <form onsubmit="handleCreateServer(event)" class="mt-5 space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1.5">Server Name</label>
+                        <input id="new-server-name" type="text" required maxlength="28" placeholder="My Workspace"
+                            class="w-full px-3.5 py-2.5 rounded-lg bg-[#111214] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#FF5E1A]">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeCreateServerModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-[#B5BAC1] hover:text-white">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-lg bg-[#FF5E1A] hover:bg-[#FF7336] text-black text-xs font-bold transition">Create</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         5. USER SETTINGS MODAL (CHANGE PFP FROM FILES, NAME, STATUS, LOGOUT)
+         ======================================================================= -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-lg bg-[#18191C] border border-white/10 rounded-xl shadow-2xl overflow-hidden animate-pop">
+            <div class="px-6 py-4 bg-[#111214] border-b border-white/[0.06] flex items-center justify-between">
+                <h3 class="font-bold text-white text-sm">User Settings — My Account</h3>
+                <button onclick="closeSettingsModal()" class="w-7 h-7 rounded-md bg-white/[0.05] hover:bg-white/10 text-[#B5BAC1] flex items-center justify-center text-xs">✕</button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Profile Picture Upload Card -->
+                <div class="flex items-center gap-4 p-3.5 rounded-lg bg-[#111214] border border-white/[0.06]">
+                    <div id="settings-avatar-preview" class="w-16 h-16 rounded-full bg-[#26282C] overflow-hidden flex items-center justify-center text-lg font-bold text-white shrink-0 border border-white/10"></div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-bold text-white">Profile Picture</div>
+                        <p class="text-xs text-[#949BA4] mt-0.5">Upload an image from your computer or phone.</p>
+                        <div class="flex items-center gap-2 mt-2.5">
+                            <label for="settings-avatar-file" class="px-3 py-1.5 rounded-md bg-[#FF5E1A] hover:bg-[#FF7336] text-black text-xs font-bold cursor-pointer transition">
+                                Upload Image
+                            </label>
+                            <input id="settings-avatar-file" type="file" accept="image/*" onchange="handleSettingsFileUpload(event)" class="hidden">
+                            <button type="button" onclick="removeCustomAvatar()" class="px-3 py-1.5 rounded-md bg-[#26282C] hover:bg-[#32353B] text-xs font-semibold text-[#B5BAC1] transition">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Display Name -->
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1.5">Display Name</label>
+                    <input id="settings-displayname" type="text" maxlength="24" class="w-full px-3.5 py-2.5 rounded-lg bg-[#111214] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#FF5E1A]">
+                </div>
+
+                <!-- Custom Bio / Status -->
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1.5">About Me / Custom Status</label>
+                    <input id="settings-bio" type="text" maxlength="60" placeholder="Building on VEX CHAT" class="w-full px-3.5 py-2.5 rounded-lg bg-[#111214] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#FF5E1A]">
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="pt-4 border-t border-white/[0.06] flex items-center justify-between">
+                    <button type="button" onclick="logoutAccount()" class="px-4 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold border border-red-500/25 transition">
+                        Log Out
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-[#B5BAC1] hover:text-white">Cancel</button>
+                        <button type="button" onclick="saveSettings()" class="px-5 py-2 rounded-lg bg-[#FF5E1A] hover:bg-[#FF7336] text-black text-xs font-bold transition">
+                            Save Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-[#0B0C0E] border border-[#FF5E1A]/40 text-xs font-semibold text-white shadow-2xl opacity-0 transition-opacity duration-200"></div>
+
+    <!-- =======================================================================
+         6. ADD / EDIT PORTAL & CUSTOM URL MODAL
+         ======================================================================= -->
+    <div id="portal-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md bg-[#18191C] border border-white/10 rounded-xl shadow-2xl overflow-hidden animate-pop">
+            <div class="px-6 py-4 bg-[#111214] border-b border-white/[0.06] flex items-center justify-between">
+                <h3 id="portal-modal-title" class="font-bold text-white text-sm">Configure Portal / Game Link</h3>
+                <button onclick="closePortalModal()" class="w-7 h-7 rounded-md bg-white/[0.05] hover:bg-white/10 text-[#B5BAC1] flex items-center justify-center text-xs">✕</button>
+            </div>
+            <form onsubmit="savePortalForm(event)" class="p-6 space-y-4">
+                <input type="hidden" id="portal-edit-id">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1.5">Title</label>
+                    <input id="portal-form-name" type="text" required maxlength="36" placeholder="e.g. Maritime Ship Simulator"
+                        class="w-full px-3.5 py-2.5 rounded-lg bg-[#111214] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#FF5E1A]">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1.5">URL (https://...)</label>
+                    <input id="portal-form-url" type="url" placeholder="https://..."
+                        class="w-full px-3.5 py-2.5 rounded-lg bg-[#111214] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#FF5E1A]">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1.5">Category</label>
+                    <select id="portal-form-cat" class="w-full px-3.5 py-2.5 rounded-lg bg-[#111214] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#FF5E1A]">
+                        <option value="Browser">Browser</option>
+                        <option value="Game">Game</option>
+                        <option value="Game Portal">Game Portal</option>
+                        <option value="Simulator">Simulator</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closePortalModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-[#B5BAC1] hover:text-white">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#FF5E1A] hover:bg-[#FF7336] text-black text-xs font-bold transition">Save Link</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           STORAGE KEYS & INITIAL STATE (CLEAN — ONLY YOU & VEX AI)
+           ===================================================================== */
+        const STORAGE_ACCOUNTS_KEY = 'vex_chat_accounts_v1';
+        const STORAGE_SESSION_KEY = 'vex_chat_active_email_v1';
+
+        const DEFAULT_PORTALS = [
+            {
+                id: 'portal-gust',
+                name: 'GUST Browser',
+                category: 'Browser',
+                url: 'https://gcpdswat.github.io/GUST/',
+                description: 'GitHub Pages web browser portal.'
+            },
+            {
+                id: 'portal-zinc',
+                name: 'Zinc Browser',
+                category: 'Browser',
+                url: 'https://gcpdswat.github.io/zinc/',
+                description: 'Lightweight GitHub Pages web browser client.'
+            },
+            {
+                id: 'portal-ngon',
+                name: 'N-Gon (Official Web)',
+                category: 'Game',
+                url: 'https://landgreen.github.io/n-gon/',
+                description: '2D physics rogue-lite shooter with modular upgrades.'
+            },
+            {
+                id: 'portal-maritime-link',
+                name: 'Maritime Simulator (Custom Link)',
+                category: 'Simulator',
+                url: '',
+                description: 'Paste your custom Maritime Simulator URL or play the built-in version below.'
+            }
+        ];
+
+        const NATIVE_GAMES = [
+            {
+                id: 'native-maritime',
+                name: 'Maritime Ship Simulator',
+                tag: 'SIMULATOR',
+                controls: 'W/S Throttle • A/D Rudder Helm',
+                description: 'Navigate harbor channels, steer past rocky shoals, and dock through checkpoint buoys.'
+            },
+            {
+                id: 'native-craft',
+                name: 'VEX Craft 2D',
+                tag: 'SANDBOX',
+                controls: 'Left Click Mine • Right Click Place • 1-4 Blocks',
+                description: '2D voxel sandbox with terrain layers, ore mining, and instant block building.'
+            },
+            {
+                id: 'native-ngon',
+                name: 'N-Gon Vector Arena',
+                tag: 'ACTION',
+                controls: 'WASD Move • Mouse Aim & Fire',
+                description: 'Geometric physics arena shooter with momentum recoil and waves of polygons.'
+            },
+            {
+                id: 'native-drift',
+                name: 'Cyber Drift',
+                tag: 'ARCADE',
+                controls: 'A/D or Left/Right Arrows to Steer',
+                description: 'High-speed neon highway reflex runner with increasing velocity.'
+            },
+            {
+                id: 'native-slope',
+                name: 'VEX Slope Runner',
+                tag: 'RUNNER',
+                controls: 'A/D or Left/Right Arrows to Steer',
+                description: 'High-speed 3D-perspective neon grid slope ball runner with speed ramps.'
+            },
+            {
+                id: 'native-flappy',
+                name: 'Jetpack Pulse',
+                tag: 'ARCADE',
+                controls: 'Space / Click / Up Arrow to Thrust',
+                description: 'Thread the laser gates in a fast-paced thruster obstacle course.'
+            }
+        ];
+
+        const VEX_AI_ENTITY = {
+            id: 'vex-ai',
+            displayName: 'VEX AI',
+            username: 'vex',
+            isAI: true,
+            status: 'online',
+            bio: 'Built-in intelligence for VEX CHAT. Ask questions, debug code, brainstorm ideas, or mention @VEX in any channel.',
+            avatarDataUrl: null
+        };
+
+        let authMode = 'signin';
+        let pendingRegAvatarDataUrl = null;
+        let pendingSettingsAvatarDataUrl = undefined; // undefined = untouched, null = reset, string = new image
+
+        let appState = {
+            currentUser: null,
+            viewMode: 'home', // 'home' | 'server' | 'arcade'
+            homeTab: 'friends', // 'friends' | 'dm'
+            friendsSubTab: 'online', // 'online' | 'all' | 'add'
+            activeDmId: 'vex-ai',
+            activeServerId: 'vex-workspace',
+            activeChannelId: 'general',
+            activeArcadeTab: 'all', // 'all' | 'browsers' | 'games'
+            activePortalId: null,
+            activeNativeGameId: null,
+            portals: JSON.parse(JSON.stringify(DEFAULT_PORTALS)),
+            connectedVoiceId: null,
+            showMemberList: true,
+            collapsedCats: {},
+            friends: [], // Starts empty so user uses "Add Friend" cleanly!
+            servers: [
+                {
+                    id: 'vex-workspace',
+                    name: 'VEX Workspace',
+                    categories: [
+                        {
+                            name: 'TEXT CHANNELS',
+                            channels: [
+                                { id: 'general', name: 'general', type: 'text', topic: 'Main workspace channel. Mention @VEX anytime.' },
+                                { id: 'ai-lab', name: 'ai-lab', type: 'text', topic: 'Dedicated prompt & coding sandbox with VEX AI.' }
+                            ]
+                        },
+                        {
+                            name: 'VOICE CHANNELS',
+                            channels: [
+                                { id: 'vc-lounge', name: 'Lounge', type: 'voice' }
+                            ]
+                        }
+                    ]
+                }
+            ],
+            messages: {
+                'dm-vex-ai': [
+                    {
+                        id: 'init-ai-1',
+                        authorId: 'vex-ai',
+                        timestamp: 'Today',
+                        text: 'Welcome to **VEX CHAT**. I am **VEX AI**, your built-in assistant.\n\nYou can ask me anything here in Direct Messages, mention `@VEX` inside any server channel, or click **Friends -> Add Friend** to connect with friends.'
+                    }
+                ],
+                'general': [
+                    {
+                        id: 'init-gen-1',
+                        authorId: 'vex-ai',
+                        timestamp: 'Today',
+                        text: 'Workspace initialized. Use the **+** button on the left rail to create new servers, upload your profile picture in **User Settings**, or add friends from the **Home** tab.'
+                    }
+                ],
+                'ai-lab': [
+                    {
+                        id: 'init-lab-1',
+                        authorId: 'vex-ai',
+                        timestamp: 'Today',
+                        text: 'Ready for code snippets, architecture planning, or quick answers. What are we building?'
+                    }
+                ]
+            }
+        };
+
+        /* =====================================================================
+           LOCALSTORAGE ACCOUNT PERSISTENCE
+           ===================================================================== */
+        function getAllAccounts() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY)) || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveAllAccounts(accounts) {
+            try {
+                localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(accounts));
+                return true;
+            } catch (err) {
+                console.error('Storage quota error:', err);
+                showToast('Storage full — try a smaller profile image.');
+                return false;
+            }
+        }
+
+        function compressImageFile(file, maxSize = 220) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > h) {
+                            if (w > maxSize) {
+                                h = Math.round((h * maxSize) / w);
+                                w = maxSize;
+                            }
+                        } else if (h > maxSize) {
+                            w = Math.round((w * maxSize) / h);
+                            h = maxSize;
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.84));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function persistCurrentUserData() {
+            if (!appState.currentUser) return;
+            const accounts = getAllAccounts();
+            const emailKey = appState.currentUser.email.toLowerCase();
+            accounts[emailKey] = {
+                ...appState.currentUser,
+                friends: appState.friends,
+                servers: appState.servers,
+                messages: appState.messages,
+                portals: appState.portals
+            };
+            saveAllAccounts(accounts);
+        }
+
+        /* =====================================================================
+           AVATAR RENDERING HELPER (SUPPORTS UPLOADED FILES + VEX AI SVG)
+           ===================================================================== */
+        function renderAvatarHtml(entity, sizeClass = 'w-8 h-8', textClass = 'text-xs') {
+            if (entity.id === 'vex-ai' || entity.isAI) {
+                return `
+                    <div class="${sizeClass} rounded-full bg-[#FF5E1A] text-black flex items-center justify-center shrink-0">
+                        <svg class="w-3/5 h-3/5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M4 4h4.5l3.5 9.2L15.5 4H20l-6.2 16h-3.6L4 4z"/>
+                        </svg>
+                    </div>
+                `;
+            }
+
+            if (entity.avatarDataUrl) {
+                return `
+                    <img src="${entity.avatarDataUrl}" alt="${escapeHtml(entity.displayName)}" class="${sizeClass} rounded-full object-cover shrink-0 bg-[#26282C]">
+                `;
+            }
+
+            const initials = (entity.displayName || entity.username || 'U')
+                .trim()
+                .slice(0, 2)
+                .toUpperCase();
+
+            return `
+                <div class="${sizeClass} rounded-full bg-[#26282C] border border-white/10 text-[#FF5E1A] font-bold ${textClass} flex items-center justify-center shrink-0">
+                    ${escapeHtml(initials)}
+                </div>
+            `;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* =====================================================================
+           AUTHENTICATION LOGIC (WORKING SIGN IN, REGISTER, FILE UPLOAD, DEMO)
+           ===================================================================== */
+        function setAuthMode(mode) {
+            authMode = mode;
+            const tabSignIn = document.getElementById('tab-signin');
+            const tabRegister = document.getElementById('tab-register');
+            const heading = document.getElementById('auth-heading');
+            const subheading = document.getElementById('auth-subheading');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const errorBox = document.getElementById('auth-error');
+            const identifierLabel = document.getElementById('auth-identifier-label');
+            const identifierInput = document.getElementById('auth-email');
+
+            errorBox.classList.add('hidden');
+
+            const regFields = ['wrap-displayname', 'wrap-username', 'wrap-avatar-upload'];
+            regFields.forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', mode === 'signin');
+            });
+
+            document.getElementById('reg-displayname').required = (mode === 'register');
+            document.getElementById('reg-username').required = (mode === 'register');
+
+            if (mode === 'signin') {
+                tabSignIn.className = 'py-2 text-xs font-semibold rounded-md bg-[#26282C] text-white shadow transition';
+                tabRegister.className = 'py-2 text-xs font-semibold rounded-md text-[#949BA4] hover:text-white transition';
+                heading.textContent = 'Welcome back';
+                subheading.textContent = 'Sign in with your email or username to continue.';
+                identifierLabel.innerHTML = 'Email or Username <span class="text-[#FF5E1A]">*</span>';
+                identifierInput.type = 'text';
+                identifierInput.placeholder = 'you@domain.com or username';
+                submitBtn.textContent = 'Log In';
+            } else {
+                tabRegister.className = 'py-2 text-xs font-semibold rounded-md bg-[#26282C] text-white shadow transition';
+                tabSignIn.className = 'py-2 text-xs font-semibold rounded-md text-[#949BA4] hover:text-white transition';
+                heading.textContent = 'Create an account';
+                subheading.textContent = 'Set up your VEX CHAT identity and custom profile picture.';
+                identifierLabel.innerHTML = 'Email Address <span class="text-[#FF5E1A]">*</span>';
+                identifierInput.type = 'email';
+                identifierInput.placeholder = 'you@domain.com';
+                submitBtn.textContent = 'Create Account';
+            }
+        }
+
+        function toggleAuthPasswordVisibility() {
+            const pwInput = document.getElementById('auth-password');
+            pwInput.type = pwInput.type === 'password' ? 'text' : 'password';
+        }
+
+        async function handleAuthFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            document.getElementById('reg-file-name').textContent = file.name;
+
+            try {
+                pendingRegAvatarDataUrl = await compressImageFile(file, 220);
+                const preview = document.getElementById('reg-avatar-preview');
+                preview.innerHTML = `<img src="${pendingRegAvatarDataUrl}" class="w-full h-full object-cover">`;
+            } catch {
+                showAuthError('Could not load that image file. Try a PNG or JPG.');
+            }
+        }
+
+        function showAuthError(msg) {
+            const box = document.getElementById('auth-error');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            const rawIdentifier = document.getElementById('auth-email').value.trim().toLowerCase();
+            const password = document.getElementById('auth-password').value;
+            const accounts = getAllAccounts();
+
+            if (authMode === 'register') {
+                const displayName = document.getElementById('reg-displayname').value.trim();
+                const username = document.getElementById('reg-username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+
+                if (!displayName || !username) {
+                    showAuthError('Please enter both a display name and a username (letters, numbers, or underscores).');
+                    return;
+                }
+                if (!rawIdentifier.includes('@')) {
+                    showAuthError('Please enter a valid email address to register.');
+                    return;
+                }
+                if (accounts[rawIdentifier]) {
+                    showAuthError('An account with this email already exists. Switch to Sign In or click it on the right.');
+                    return;
+                }
+                const usernameTaken = Object.values(accounts).some(acc => acc.username === username);
+                if (usernameTaken) {
+                    showAuthError(`The username @${username} is already taken on this device.`);
+                    return;
+                }
+
+                const newUser = {
+                    id: 'user-' + Date.now(),
+                    email: rawIdentifier,
+                    password,
+                    displayName,
+                    username,
+                    status: 'online',
+                    bio: 'Active on VEX CHAT',
+                    avatarDataUrl: pendingRegAvatarDataUrl || null
+                };
+
+                accounts[rawIdentifier] = newUser;
+                if (!saveAllAccounts(accounts)) {
+                    // Fallback without image if browser storage is tight
+                    newUser.avatarDataUrl = null;
+                    accounts[rawIdentifier] = newUser;
+                    saveAllAccounts(accounts);
+                }
+
+                pendingRegAvatarDataUrl = null;
+                localStorage.setItem(STORAGE_SESSION_KEY, rawIdentifier);
+                loadUserIntoApp(accounts[rawIdentifier]);
+                showToast(`Welcome to VEX CHAT, ${displayName}!`);
+            } else {
+                // Allow login by either Email OR Username
+                let existing = accounts[rawIdentifier];
+                if (!existing) {
+                    const cleanHandle = rawIdentifier.replace(/^@/, '');
+                    existing = Object.values(accounts).find(acc => acc.username === cleanHandle);
+                }
+
+                if (!existing) {
+                    showAuthError('No account found with that email or username. Click "Create Account" above to add your account.');
+                    return;
+                }
+                if (existing.password !== password) {
+                    showAuthError('Incorrect password. Please try again.');
+                    return;
+                }
+                localStorage.setItem(STORAGE_SESSION_KEY, existing.email.toLowerCase());
+                loadUserIntoApp(existing);
+            }
+        }
+
+        function loginWithDemoAccount() {
+            const accounts = getAllAccounts();
+            const demoEmail = 'demo@vexchat.app';
+            if (!accounts[demoEmail]) {
+                accounts[demoEmail] = {
+                    id: 'user-demo',
+                    email: demoEmail,
+                    password: 'demo',
+                    displayName: 'Operator',
+                    username: 'operator',
+                    status: 'online',
+                    bio: 'Exploring VEX CHAT',
+                    avatarDataUrl: null
+                };
+                saveAllAccounts(accounts);
+            }
+            localStorage.setItem(STORAGE_SESSION_KEY, demoEmail);
+            loadUserIntoApp(accounts[demoEmail]);
+        }
+
+        function renderSavedAccountsOnLogin() {
+            const accounts = getAllAccounts();
+            const list = Object.values(accounts);
+            const box = document.getElementById('saved-accounts-box');
+            const listEl = document.getElementById('saved-accounts-list');
+            const mobileBox = document.getElementById('mobile-saved-accounts-box');
+            const mobileListEl = document.getElementById('mobile-saved-accounts-list');
+
+            if (!list.length) {
+                box.classList.add('hidden');
+                if (mobileBox) mobileBox.classList.add('hidden');
+                return;
+            }
+
+            const html = list.map(acc => `
+                <button type="button" onclick="quickSwitchSavedAccount('${escapeHtml(acc.email)}')"
+                    class="w-full flex items-center gap-2.5 p-2 rounded-lg bg-[#18191C] hover:bg-[#26282C] border border-white/[0.06] transition text-left">
+                    ${renderAvatarHtml(acc, 'w-8 h-8', 'text-xs')}
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-semibold text-white truncate">${escapeHtml(acc.displayName)}</div>
+                        <div class="text-[11px] text-[#949BA4] truncate">@${escapeHtml(acc.username)} • ${escapeHtml(acc.email)}</div>
+                    </div>
+                    <span class="text-[11px] font-semibold text-[#FF5E1A] shrink-0">Sign in</span>
+                </button>
+            `).join('');
+
+            box.classList.remove('hidden');
+            listEl.innerHTML = html;
+            if (mobileBox && mobileListEl) {
+                mobileBox.classList.remove('hidden');
+                mobileListEl.innerHTML = html;
+            }
+        }
+
+        function loadUserIntoApp(accountData) {
+            appState.currentUser = {
+                id: accountData.id,
+                email: accountData.email,
+                password: accountData.password,
+                displayName: accountData.displayName,
+                username: accountData.username,
+                status: accountData.status || 'online',
+                bio: accountData.bio || 'Active on VEX CHAT',
+                avatarDataUrl: accountData.avatarDataUrl || null,
+                muted: false,
+                deafened: false
+            };
+
+            if (Array.isArray(accountData.friends)) appState.friends = accountData.friends;
+            if (Array.isArray(accountData.servers) && accountData.servers.length) appState.servers = accountData.servers;
+            // Load saved portals and remove unreachable third-party portals that block iframes
+            if (Array.isArray(accountData.portals) && accountData.portals.length) {
+                appState.portals = accountData.portals
+                    .filter(p => p.id !== 'portal-crazygames' && p.id !== 'portal-poki')
+                    .map(p => {
+                        if (p.id === 'portal-zinc' || p.name.toLowerCase().includes('zinc')) {
+                            return { ...p, name: 'Zinc Browser', category: 'Browser', url: 'https://gcpdswat.github.io/zinc/' };
+                        }
+                        if (p.id === 'portal-ngon' || p.name.toLowerCase().includes('n-gon')) {
+                            return { ...p, name: 'N-Gon (Official Web)', category: 'Game', url: 'https://landgreen.github.io/n-gon/' };
+                        }
+                        if (p.id === 'portal-gust') {
+                            return { ...p, url: p.url || 'https://gcpdswat.github.io/GUST/' };
+                        }
+                        return p;
+                    });
+            } else {
+                appState.portals = JSON.parse(JSON.stringify(DEFAULT_PORTALS));
+            }
+            persistCurrentUserData();
+
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            syncUserDock();
+            renderServerRail();
+            switchToHome();
+        }
+
+        function logoutAccount() {
+            persistCurrentUserData();
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            appState.currentUser = null;
+            closeSettingsModal();
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            renderSavedAccountsOnLogin();
+        }
+
+        /* =====================================================================
+           NAVIGATION: HOME (FRIENDS + DMs) VS SERVERS VS ARCADE
+           ===================================================================== */
+        function renderServerRail() {
+            const homeBtn = document.getElementById('rail-home');
+            homeBtn.classList.toggle('active', appState.viewMode === 'home');
+
+            const arcadeBtn = document.getElementById('rail-arcade');
+            if (arcadeBtn) {
+                arcadeBtn.classList.toggle('active', appState.viewMode === 'arcade');
+                const box = arcadeBtn.querySelector('.server-box');
+                if (appState.viewMode === 'arcade') {
+                    box.className = 'server-box w-12 h-12 rounded-[16px] bg-[#FF5E1A] text-black flex items-center justify-center shadow-[0_4px_16px_rgba(255,94,26,0.3)]';
+                } else {
+                    box.className = 'server-box w-12 h-12 rounded-[24px] bg-[#1E1F22] hover:bg-[#FF5E1A] text-[#FF5E1A] hover:text-black flex items-center justify-center shadow-md';
+                }
+            }
+
+            const railList = document.getElementById('server-rail-list');
+            railList.innerHTML = appState.servers.map(srv => {
+                const isActive = appState.viewMode === 'server' && appState.activeServerId === srv.id;
+                const initials = srv.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                return `
+                    <div onclick="selectServer('${srv.id}')" class="server-item ${isActive ? 'active' : ''} relative w-full flex items-center justify-center cursor-pointer group">
+                        <span class="server-pill absolute left-0 w-1 ${isActive ? 'h-10 opacity-100' : 'h-0 opacity-0'} bg-[#FF5E1A] rounded-r-full"></span>
+                        <div class="server-box w-12 h-12 ${isActive ? 'rounded-[16px] bg-[#FF5E1A] text-black font-extrabold' : 'rounded-[24px] bg-[#1E1F22] hover:bg-[#FF5E1A] text-[#DBDEE1] hover:text-black font-bold'} flex items-center justify-center text-sm">
+                            ${escapeHtml(initials)}
+                        </div>
+                        <div class="pointer-events-none opacity-0 group-hover:opacity-100 transition fixed left-[78px] px-3 py-1.5 rounded-md bg-[#0B0C0E] text-white text-xs font-semibold shadow-xl border border-white/10 whitespace-nowrap z-50">
+                            ${escapeHtml(srv.name)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function switchToHome() {
+            stopNativeGameLoop();
+            appState.viewMode = 'home';
+            renderServerRail();
+            renderSidebar();
+            renderMainArea();
+            renderRightRoster();
+            closeMobileDrawers();
+        }
+
+        function switchToArcade(tab = 'all') {
+            stopNativeGameLoop();
+            appState.viewMode = 'arcade';
+            appState.activeArcadeTab = tab;
+            appState.activePortalId = null;
+            appState.activeNativeGameId = null;
+            renderServerRail();
+            renderSidebar();
+            renderMainArea();
+            renderRightRoster();
+            closeMobileDrawers();
+        }
+
+        function selectServer(serverId) {
+            stopNativeGameLoop();
+            appState.viewMode = 'server';
+            appState.activeServerId = serverId;
+            const srv = appState.servers.find(s => s.id === serverId);
+            if (srv) {
+                const firstText = srv.categories[0]?.channels.find(c => c.type === 'text');
+                if (firstText) appState.activeChannelId = firstText.id;
+            }
+            renderServerRail();
+            renderSidebar();
+            renderMainArea();
+            renderRightRoster();
+            closeMobileDrawers();
+        }
+
+        /* =====================================================================
+           LEFT SIDEBAR RENDERING (DMs + FRIENDS OR SERVER CHANNELS OR ARCADE)
+           ===================================================================== */
+        function renderSidebar() {
+            const topBar = document.getElementById('sidebar-top-bar');
+            const scrollArea = document.getElementById('sidebar-scroll-area');
+
+            if (appState.viewMode === 'arcade') {
+                topBar.innerHTML = `
+                    <span class="font-bold text-sm text-white truncate">VEX Arcade & Web</span>
+                    <button onclick="openAddPortalModal()" title="Add Custom Link" class="p-1 rounded hover:bg-[#26282C] text-[#FF5E1A] font-bold text-sm transition">+</button>
+                `;
+
+                scrollArea.innerHTML = `
+                    <div class="space-y-1">
+                        <button onclick="switchToArcade('all')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-semibold transition ${appState.activeArcadeTab === 'all' && !appState.activePortalId && !appState.activeNativeGameId ? 'bg-[#2B2D31] text-white' : 'text-[#949BA4] hover:bg-[#26282C] hover:text-white'}">
+                            <span class="w-2 h-2 rounded-full bg-[#FF5E1A]"></span>
+                            <span>All Browsers & Games</span>
+                        </button>
+                    </div>
+
+                    <div class="pt-3">
+                        <div class="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#949BA4]">Browsers & Portals</div>
+                        <div class="space-y-0.5">
+                            ${appState.portals.map(p => `
+                                <button onclick="launchPortalEmbed('${p.id}')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition ${appState.activePortalId === p.id ? 'bg-[#2B2D31] text-white font-semibold' : 'text-[#949BA4] hover:bg-[#26282C] hover:text-white'}">
+                                    <span class="truncate">${escapeHtml(p.name)}</span>
+                                    <span class="text-[10px] text-[#FF5E1A] shrink-0 ml-1">${p.url ? 'WEB' : 'SET'}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-3">
+                        <div class="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#949BA4]">Built-In HTML5 Games</div>
+                        <div class="space-y-0.5">
+                            ${NATIVE_GAMES.map(g => `
+                                <button onclick="launchNativeGame('${g.id}')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition ${appState.activeNativeGameId === g.id ? 'bg-[#2B2D31] text-white font-semibold' : 'text-[#949BA4] hover:bg-[#26282C] hover:text-white'}">
+                                    <span class="truncate">${escapeHtml(g.name)}</span>
+                                    <span class="text-[10px] text-emerald-400 shrink-0 ml-1">PLAY</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (appState.viewMode === 'home') {
+                topBar.innerHTML = `
+                    <button onclick="openFriendsTab('add')" class="w-full px-2.5 py-1.5 rounded bg-[#111214] hover:bg-[#0B0C0E] text-left text-xs text-[#949BA4] flex items-center justify-between transition border border-white/[0.04]">
+                        <span>Find or add a friend</span>
+                        <span class="text-[#FF5E1A] font-bold">+</span>
+                    </button>
+                `;
+
+                const isFriendsActive = appState.homeTab === 'friends';
+                const dmContacts = [VEX_AI_ENTITY, ...appState.friends];
+
+                scrollArea.innerHTML = `
+                    <!-- Friends Navigation Button -->
+                    <button onclick="openFriendsTab('online')" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-md text-sm font-semibold transition ${isFriendsActive ? 'bg-[#2B2D31] text-white' : 'text-[#949BA4] hover:bg-[#26282C] hover:text-[#DBDEE1]'}">
+                        <svg class="w-5 h-5 ${isFriendsActive ? 'text-[#FF5E1A]' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <span>Friends</span>
+                    </button>
+
+                    <!-- Direct Messages Header -->
+                    <div class="flex items-center justify-between px-2 pt-3 pb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#949BA4]">Direct Messages</span>
+                        <button onclick="openFriendsTab('add')" title="Add Friend" class="text-[#949BA4] hover:text-[#FF5E1A] text-base leading-none font-bold">+</button>
+                    </div>
+
+                    <!-- DM List (VEX AI + Added Friends) -->
+                    <div class="space-y-0.5">
+                        ${dmContacts.map(person => {
+                            const active = appState.homeTab === 'dm' && appState.activeDmId === person.id;
+                            return `
+                                <button onclick="openDirectMessage('${person.id}')" class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md transition text-left ${active ? 'bg-[#2B2D31] text-white' : 'text-[#949BA4] hover:bg-[#26282C] hover:text-[#DBDEE1]'}">
+                                    <div class="relative shrink-0">
+                                        ${renderAvatarHtml(person, 'w-8 h-8', 'text-xs')}
+                                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${getStatusDotClass(person.status)} border-2 border-[#18191C]"></span>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-[13px] font-semibold truncate">${escapeHtml(person.displayName)}</span>
+                                            ${person.isAI ? '<span class="text-[9px] font-extrabold px-1 py-0.2 rounded bg-[#FF5E1A] text-black">AI</span>' : ''}
+                                        </div>
+                                        <div class="text-[11px] text-[#949BA4] truncate">${person.isAI ? 'Always ready to assist' : '@' + escapeHtml(person.username)}</div>
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                return;
+            }
+
+            // Server Sidebar View
+            const srv = appState.servers.find(s => s.id === appState.activeServerId);
+            if (!srv) return;
+
+            topBar.innerHTML = `
+                <span class="font-bold text-sm text-white truncate">${escapeHtml(srv.name)}</span>
+                <button onclick="openCreateChannelPrompt()" title="Create Channel" class="p-1 rounded hover:bg-[#26282C] text-[#949BA4] hover:text-[#FF5E1A] transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </button>
+            `;
+
+            scrollArea.innerHTML = srv.categories.map((cat, idx) => {
+                const key = `${srv.id}-${idx}`;
+                const collapsed = !!appState.collapsedCats[key];
+                return `
+                    <div>
+                        <button onclick="toggleCat('${key}')" class="w-full flex items-center justify-between px-1 py-1 text-[11px] font-bold uppercase tracking-wider text-[#949BA4] hover:text-[#DBDEE1]">
+                            <span class="flex items-center gap-1">
+                                <svg class="w-3 h-3 transition-transform ${collapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                                ${escapeHtml(cat.name)}
+                            </span>
+                        </button>
+                        <div class="${collapsed ? 'hidden' : 'mt-1 space-y-0.5'}">
+                            ${cat.channels.map(ch => {
+                                if (ch.type === 'text') {
+                                    const isActive = appState.activeChannelId === ch.id;
+                                    return `
+                                        <button onclick="selectChannel('${ch.id}')" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition ${isActive ? 'bg-[#2B2D31] text-white font-semibold' : 'text-[#949BA4] hover:bg-[#26282C] hover:text-[#DBDEE1]'}">
+                                            <span class="text-[#6D727B] font-bold text-base">#</span>
+                                            <span class="truncate">${escapeHtml(ch.name)}</span>
+                                        </button>
+                                    `;
+                                } else {
+                                    const inVoice = appState.connectedVoiceId === ch.id;
+                                    return `
+                                        <div>
+                                            <button onclick="joinVoice('${ch.id}', '${escapeHtml(ch.name)}', '${escapeHtml(srv.name)}')" class="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-sm transition ${inVoice ? 'bg-[#FF5E1A]/15 text-[#FF5E1A] font-semibold' : 'text-[#949BA4] hover:bg-[#26282C] hover:text-[#DBDEE1]'}">
+                                                <span class="flex items-center gap-2 truncate">
+                                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                                                    </svg>
+                                                    <span class="truncate">${escapeHtml(ch.name)}</span>
+                                                </span>
+                                            </button>
+                                            ${inVoice ? `
+                                                <div class="pl-6 pr-2 py-1.5 space-y-1.5">
+                                                    <div class="flex items-center gap-2 text-xs text-white font-medium">
+                                                        ${renderAvatarHtml(appState.currentUser, 'w-5 h-5 animate-voice', 'text-[9px]')}
+                                                        <span class="truncate">${escapeHtml(appState.currentUser.displayName)}</span>
+                                                    </div>
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                    `;
+                                }
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleCat(key) {
+            appState.collapsedCats[key] = !appState.collapsedCats[key];
+            renderSidebar();
+        }
+
+        function selectChannel(channelId) {
+            appState.activeChannelId = channelId;
+            renderSidebar();
+            renderMainArea();
+            closeMobileDrawers();
+        }
+
+        function openCreateChannelPrompt() {
+            const srv = appState.servers.find(s => s.id === appState.activeServerId);
+            if (!srv) return;
+            const channelId = 'ch-' + Date.now();
+            const count = srv.categories[0].channels.length + 1;
+            const name = `channel-${count}`;
+            srv.categories[0].channels.push({
+                id: channelId,
+                name,
+                type: 'text',
+                topic: `New workspace channel #${name}`
+            });
+            appState.messages[channelId] = [];
+            persistCurrentUserData();
+            selectChannel(channelId);
+            showToast(`Created #${name}`);
+        }
+
+        /* =====================================================================
+           FRIENDS SYSTEM (ONLINE, ALL, ADD FRIEND) & DIRECT MESSAGES
+           ===================================================================== */
+        function openFriendsTab(subTab = 'online') {
+            appState.viewMode = 'home';
+            appState.homeTab = 'friends';
+            appState.friendsSubTab = subTab;
+            renderServerRail();
+            renderSidebar();
+            renderMainArea();
+            closeMobileDrawers();
+        }
+
+        function openDirectMessage(personId) {
+            appState.viewMode = 'home';
+            appState.homeTab = 'dm';
+            appState.activeDmId = personId;
+            renderServerRail();
+            renderSidebar();
+            renderMainArea();
+            closeMobileDrawers();
+        }
+
+        function renderMainArea() {
+            const header = document.getElementById('main-header');
+            const friendsView = document.getElementById('friends-view');
+            const chatView = document.getElementById('chat-view');
+            const arcadeView = document.getElementById('arcade-view');
+
+            const mobileMenuBtn = `
+                <button onclick="toggleMobileLeft()" class="lg:hidden p-1.5 -ml-1.5 mr-1 rounded text-[#B5BAC1] hover:text-white hover:bg-[#26282C]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            `;
+
+            const memberToggleBtn = `
+                <button onclick="toggleRightRoster()" title="Toggle Member List" class="p-1.5 rounded text-[#B5BAC1] hover:text-white hover:bg-[#26282C] transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </button>
+            `;
+
+            // 0. ARCADE & UNBLOCKED BROWSER HUB VIEW
+            if (appState.viewMode === 'arcade') {
+                friendsView.classList.add('hidden');
+                chatView.classList.add('hidden');
+                arcadeView.classList.remove('hidden');
+
+                header.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        ${mobileMenuBtn}
+                        <span class="text-[#FF5E1A] font-extrabold text-sm">ARCADE</span>
+                        <span class="text-white/20">|</span>
+                        <span class="font-bold text-sm text-white truncate">Unblocked Games, Simulators & Web Browsers</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="openAddPortalModal()" class="hidden sm:inline-flex px-2.5 py-1 rounded bg-[#26282C] hover:bg-[#32353B] text-xs font-semibold text-white transition">
+                            + Custom URL
+                        </button>
+                        ${memberToggleBtn}
+                    </div>
+                `;
+
+                renderArcadeHub();
+                return;
+            }
+
+            arcadeView.classList.add('hidden');
+
+            // 1. FRIENDS DASHBOARD VIEW
+            if (appState.viewMode === 'home' && appState.homeTab === 'friends') {
+                friendsView.classList.remove('hidden');
+                chatView.classList.add('hidden');
+
+                const sub = appState.friendsSubTab;
+                header.innerHTML = `
+                    <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
+                        ${mobileMenuBtn}
+                        <div class="flex items-center gap-2 font-bold text-sm text-white shrink-0">
+                            <svg class="w-5 h-5 text-[#949BA4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                            <span>Friends</span>
+                        </div>
+                        <div class="h-4 w-[1px] bg-white/10 shrink-0"></div>
+                        <button onclick="openFriendsTab('online')" class="px-2.5 py-1 rounded text-xs font-semibold transition shrink-0 ${sub === 'online' ? 'bg-[#2B2D31] text-white' : 'text-[#949BA4] hover:bg-[#26282C] hover:text-white'}">
+                            Online
+                        </button>
+                        <button onclick="openFriendsTab('all')" class="px-2.5 py-1 rounded text-xs font-semibold transition shrink-0 ${sub === 'all' ? 'bg-[#2B2D31] text-white' : 'text-[#949BA4] hover:bg-[#26282C] hover:text-white'}">
+                            All
+                        </button>
+                        <button onclick="openFriendsTab('add')" class="px-3 py-1 rounded text-xs font-bold transition shrink-0 ${sub === 'add' ? 'bg-transparent text-[#FF5E1A]' : 'bg-[#FF5E1A] hover:bg-[#FF7336] text-black'}">
+                            Add Friend
+                        </button>
+                    </div>
+                    <div class="shrink-0">${memberToggleBtn}</div>
+                `;
+
+                renderFriendsSubView();
+                return;
+            }
+
+            // 2. CHAT VIEW (DM OR SERVER CHANNEL)
+            friendsView.classList.add('hidden');
+            chatView.classList.remove('hidden');
+
+            if (appState.viewMode === 'home') {
+                const target = appState.activeDmId === 'vex-ai'
+                    ? VEX_AI_ENTITY
+                    : (appState.friends.find(f => f.id === appState.activeDmId) || VEX_AI_ENTITY);
+
+                header.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        ${mobileMenuBtn}
+                        <span class="text-[#949BA4] font-bold text-lg">@</span>
+                        <span class="font-bold text-sm text-white truncate">${escapeHtml(target.displayName)}</span>
+                        ${target.isAI ? '<span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-[#FF5E1A] text-black">AI</span>' : ''}
+                        <span class="w-2 h-2 rounded-full ${getStatusDotClass(target.status)}"></span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">${memberToggleBtn}</div>
+                `;
+            } else {
+                const srv = appState.servers.find(s => s.id === appState.activeServerId);
+                let channel = { id: 'general', name: 'general', topic: '' };
+                srv?.categories.forEach(c => {
+                    const found = c.channels.find(ch => ch.id === appState.activeChannelId);
+                    if (found) channel = found;
+                });
+
+                header.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        ${mobileMenuBtn}
+                        <span class="text-[#6D727B] font-bold text-lg">#</span>
+                        <span class="font-bold text-sm text-white truncate">${escapeHtml(channel.name)}</span>
+                        ${channel.topic ? `<span class="hidden md:inline text-xs text-[#949BA4] border-l border-white/10 pl-2.5 truncate">${escapeHtml(channel.topic)}</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">${memberToggleBtn}</div>
+                `;
+            }
+
+            renderMessages();
+        }
+
+        function renderFriendsSubView() {
+            const box = document.getElementById('friends-subview-content');
+            const sub = appState.friendsSubTab;
+
+            if (sub === 'add') {
+                box.innerHTML = `
+                    <div class="max-w-xl">
+                        <h2 class="text-base font-bold uppercase tracking-wide text-white">Add Friend</h2>
+                        <p class="text-xs text-[#949BA4] mt-1">You can add friends with their VEX CHAT username.</p>
+
+                        <form onsubmit="handleAddFriend(event)" class="mt-4 flex items-center bg-[#111214] border border-white/10 focus-within:border-[#FF5E1A] rounded-lg px-3.5 py-2 transition">
+                            <input id="add-friend-input" type="text" required maxlength="24" placeholder="Enter a username (e.g. marcus)"
+                                class="flex-1 bg-transparent text-sm text-white placeholder-[#5C6069] focus:outline-none">
+                            <button type="submit" class="px-4 py-1.5 rounded-md bg-[#FF5E1A] hover:bg-[#FF7336] text-black text-xs font-bold transition shrink-0">
+                                Send Friend Request
+                            </button>
+                        </form>
+                        <div id="add-friend-feedback" class="hidden mt-3 text-xs font-medium"></div>
+                    </div>
+                `;
+                return;
+            }
+
+            const list = appState.friends;
+            if (!list.length) {
+                box.innerHTML = `
+                    <div class="py-16 text-center max-w-sm mx-auto">
+                        <div class="w-12 h-12 rounded-full bg-[#26282C] border border-white/[0.06] flex items-center justify-center mx-auto mb-3 text-[#FF5E1A]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-white">No friends added yet</p>
+                        <p class="text-xs text-[#949BA4] mt-1">Click Add Friend to add someone by username and start a private Direct Message.</p>
+                        <button onclick="openFriendsTab('add')" class="mt-4 px-4 py-2 rounded-md bg-[#FF5E1A] hover:bg-[#FF7336] text-black text-xs font-bold transition">
+                            Add Friend
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            box.innerHTML = `
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#949BA4] mb-3">
+                    ${sub === 'online' ? 'Online' : 'All Friends'} — ${list.length}
+                </div>
+                <div class="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+                    ${list.map(f => `
+                        <div class="py-2.5 px-2 flex items-center justify-between hover:bg-[#26282C]/60 rounded-lg transition">
+                            <div onclick="openDirectMessage('${f.id}')" class="flex items-center gap-3 cursor-pointer min-w-0 flex-1">
+                                <div class="relative">
+                                    ${renderAvatarHtml(f, 'w-9 h-9', 'text-xs')}
+                                    <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${getStatusDotClass(f.status)} border-2 border-[#1E1F22]"></span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-semibold text-white truncate">${escapeHtml(f.displayName)}</div>
+                                    <div class="text-xs text-[#949BA4]">@${escapeHtml(f.username)} • Online</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openDirectMessage('${f.id}')" title="Message" class="p-2 rounded-full bg-[#111214] hover:bg-[#2B2D31] text-[#B5BAC1] hover:text-white transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                                    </svg>
+                                </button>
+                                <button onclick="removeFriend('${f.id}')" title="Remove Friend" class="p-2 rounded-full bg-[#111214] hover:bg-red-500/20 text-[#B5BAC1] hover:text-red-400 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function handleAddFriend(event) {
+            event.preventDefault();
+            const input = document.getElementById('add-friend-input');
+            const feedback = document.getElementById('add-friend-feedback');
+            const raw = input.value.trim();
+            if (!raw) return;
+
+            const cleanUsername = raw.toLowerCase().replace(/[^a-z0-9_]/g, '') || raw.toLowerCase();
+            if (cleanUsername === appState.currentUser.username) {
+                feedback.textContent = "You can't add yourself as a friend.";
+                feedback.className = 'mt-3 text-xs font-medium text-red-400';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            if (appState.friends.some(f => f.username === cleanUsername)) {
+                feedback.textContent = `@${cleanUsername} is already on your friends list.`;
+                feedback.className = 'mt-3 text-xs font-medium text-amber-400';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            const formattedName = raw.charAt(0).toUpperCase() + raw.slice(1);
+            const friendId = 'friend-' + Date.now();
+            const newFriend = {
+                id: friendId,
+                displayName: formattedName,
+                username: cleanUsername,
+                status: 'online',
+                bio: 'Connected on VEX CHAT',
+                avatarDataUrl: null
+            };
+
+            appState.friends.push(newFriend);
+            appState.messages['dm-' + friendId] = [
+                {
+                    id: 'f-init-' + Date.now(),
+                    authorId: friendId,
+                    timestamp: getTimeString(),
+                    text: `Hey ${appState.currentUser.displayName}, thanks for adding me on VEX CHAT.`
+                }
+            ];
+
+            persistCurrentUserData();
+            input.value = '';
+            feedback.textContent = `Success! ${formattedName} (@${cleanUsername}) has been added to your friends.`;
+            feedback.className = 'mt-3 text-xs font-medium text-emerald-400';
+            feedback.classList.remove('hidden');
+
+            renderSidebar();
+            renderRightRoster();
+            showToast(`Added ${formattedName} to Friends`);
+        }
+
+        function removeFriend(friendId) {
+            appState.friends = appState.friends.filter(f => f.id !== friendId);
+            delete appState.messages['dm-' + friendId];
+            persistCurrentUserData();
+            renderSidebar();
+            renderFriendsSubView();
+            renderRightRoster();
+            showToast('Friend removed');
+        }
+
+        /* =====================================================================
+           VEX ARCADE & UNBLOCKED BROWSERS ENGINE
+           ===================================================================== */
+        let activeGameRaf = null;
+        let activeKeyDownHandler = null;
+        let activeKeyUpHandler = null;
+        let activeMouseMoveHandler = null;
+        let activeMouseDownHandler = null;
+
+        function stopNativeGameLoop() {
+            if (activeGameRaf) {
+                cancelAnimationFrame(activeGameRaf);
+                activeGameRaf = null;
+            }
+            if (activeKeyDownHandler) {
+                window.removeEventListener('keydown', activeKeyDownHandler);
+                activeKeyDownHandler = null;
+            }
+            if (activeKeyUpHandler) {
+                window.removeEventListener('keyup', activeKeyUpHandler);
+                activeKeyUpHandler = null;
+            }
+            const canvas = document.getElementById('vex-game-canvas');
+            if (canvas && activeMouseMoveHandler) {
+                canvas.removeEventListener('mousemove', activeMouseMoveHandler);
+                activeMouseMoveHandler = null;
+            }
+            if (canvas && activeMouseDownHandler) {
+                canvas.removeEventListener('mousedown', activeMouseDownHandler);
+                activeMouseDownHandler = null;
+            }
+        }
+
+        function renderArcadeHub() {
+            const hubGrid = document.getElementById('arcade-hub-grid');
+            const playerStage = document.getElementById('arcade-player-stage');
+
+            if (appState.activePortalId || appState.activeNativeGameId) {
+                hubGrid.classList.add('hidden');
+                playerStage.classList.remove('hidden');
+                return;
+            }
+
+            hubGrid.classList.remove('hidden');
+            playerStage.classList.add('hidden');
+
+            const portalsGrid = document.getElementById('arcade-portals-grid');
+            portalsGrid.innerHTML = appState.portals.map(p => {
+                const hasUrl = Boolean(p.url && p.url.trim());
+                return `
+                    <div class="bg-[#18191C] border border-white/[0.07] hover:border-[#FF5E1A]/50 rounded-xl p-4 flex flex-col justify-between transition">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-[#FF5E1A]/15 text-[#FF5E1A] border border-[#FF5E1A]/25">
+                                    ${escapeHtml(p.category)}
+                                </span>
+                                <button onclick="openEditPortalModal('${p.id}')" class="text-[11px] font-semibold text-[#949BA4] hover:text-white transition">
+                                    Edit URL
+                                </button>
+                            </div>
+                            <h3 class="text-sm font-bold text-white">${escapeHtml(p.name)}</h3>
+                            <p class="text-xs text-[#949BA4] mt-1 leading-relaxed">${escapeHtml(p.description || '')}</p>
+                            <div class="mt-2.5 px-2.5 py-1.5 rounded bg-[#111214] border border-white/[0.04] text-[11px] font-mono text-[#B5BAC1] truncate">
+                                ${hasUrl ? escapeHtml(p.url) : 'No URL set yet — click Edit URL'}
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex items-center gap-2">
+                            <button onclick="launchPortalEmbed('${p.id}')" class="flex-1 py-2 px-3 rounded-lg bg-[#FF5E1A] hover:bg-[#FF7336] text-black text-xs font-bold transition">
+                                ${hasUrl ? 'Embed in VEX' : 'Set URL'}
+                            </button>
+                            ${hasUrl ? `
+                                <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" title="Open directly in browser tab" class="py-2 px-3 rounded-lg bg-[#26282C] hover:bg-[#32353B] text-white text-xs font-semibold transition">
+                                    New Tab &nearr;
+                                </a>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const nativeGrid = document.getElementById('arcade-native-grid');
+            nativeGrid.innerHTML = NATIVE_GAMES.map(g => `
+                <div class="bg-[#18191C] border border-white/[0.07] hover:border-emerald-500/40 rounded-xl p-4 flex flex-col justify-between transition">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                            ${escapeHtml(g.tag)}
+                        </span>
+                        <h3 class="text-sm font-bold text-white mt-2.5">${escapeHtml(g.name)}</h3>
+                        <p class="text-xs text-[#949BA4] mt-1 leading-relaxed">${escapeHtml(g.description)}</p>
+                        <div class="mt-2.5 text-[11px] text-[#B5BAC1] font-medium">${escapeHtml(g.controls)}</div>
+                    </div>
+                    <button onclick="launchNativeGame('${g.id}')" class="mt-4 w-full py-2 px-3 rounded-lg bg-[#26282C] hover:bg-[#FF5E1A] text-white hover:text-black text-xs font-bold transition">
+                        Play Now
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function launchPortalEmbed(portalId) {
+            const portal = appState.portals.find(p => p.id === portalId);
+            if (!portal) return;
+
+            if (!portal.url || !portal.url.trim()) {
+                openEditPortalModal(portalId);
+                return;
+            }
+
+            stopNativeGameLoop();
+            appState.activePortalId = portalId;
+            appState.activeNativeGameId = null;
+
+            renderSidebar();
+            renderArcadeHub();
+
+            document.getElementById('stage-active-title').textContent = portal.name;
+            document.getElementById('stage-active-badge').textContent = portal.category.toUpperCase();
+            document.getElementById('stage-external-controls').classList.remove('hidden');
+            document.getElementById('stage-canvas-wrap').classList.add('hidden');
+            document.getElementById('stage-iframe-wrap').classList.remove('hidden');
+
+            const directLink = document.getElementById('stage-direct-link');
+            if (directLink) directLink.href = portal.url;
+
+            const iframe = document.getElementById('arcade-iframe');
+            iframe.src = portal.url;
+        }
+
+        function launchActivePortalBlank() {
+            const portal = appState.portals.find(p => p.id === appState.activePortalId);
+            if (portal && portal.url) {
+                openUrlInAboutBlank(portal.url);
+            }
+        }
+
+        function openEditActivePortal() {
+            if (appState.activePortalId) {
+                openEditPortalModal(appState.activePortalId);
+            }
+        }
+
+        function openUrlInAboutBlank(url) {
+            const win = window.open('about:blank', '_blank');
+            if (!win) {
+                showToast('Popup blocked — allow popups for about:blank mode');
+                return;
+            }
+            win.document.open();
+            win.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head><title>New Tab</title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;background:#000;}</style></head>
+                <body><iframe src="${url}" allowfullscreen></iframe></body>
+                </html>
+            `);
+            win.document.close();
+        }
+
+        function exitArcadeStage() {
+            stopNativeGameLoop();
+            document.getElementById('arcade-iframe').src = 'about:blank';
+            appState.activePortalId = null;
+            appState.activeNativeGameId = null;
+            renderSidebar();
+            renderArcadeHub();
+        }
+
+        function openAddPortalModal() {
+            document.getElementById('portal-modal-title').textContent = 'Add Custom Game or Browser URL';
+            document.getElementById('portal-edit-id').value = '';
+            document.getElementById('portal-form-name').value = '';
+            document.getElementById('portal-form-url').value = '';
+            document.getElementById('portal-form-cat').value = 'Browser';
+            document.getElementById('portal-modal').classList.remove('hidden');
+        }
+
+        function openEditPortalModal(portalId) {
+            const p = appState.portals.find(item => item.id === portalId);
+            if (!p) return;
+            document.getElementById('portal-modal-title').textContent = `Edit ${p.name}`;
+            document.getElementById('portal-edit-id').value = p.id;
+            document.getElementById('portal-form-name').value = p.name;
+            document.getElementById('portal-form-url').value = p.url || '';
+            document.getElementById('portal-form-cat').value = p.category || 'Browser';
+            document.getElementById('portal-modal').classList.remove('hidden');
+        }
+
+        function closePortalModal() {
+            document.getElementById('portal-modal').classList.add('hidden');
+        }
+
+        function savePortalForm(event) {
+            event.preventDefault();
+            const editId = document.getElementById('portal-edit-id').value;
+            const name = document.getElementById('portal-form-name').value.trim();
+            const url = document.getElementById('portal-form-url').value.trim();
+            const category = document.getElementById('portal-form-cat').value;
+
+            if (!name) return;
+
+            if (editId) {
+                const idx = appState.portals.findIndex(p => p.id === editId);
+                if (idx !== -1) {
+                    appState.portals[idx] = { ...appState.portals[idx], name, url, category };
+                }
+            } else {
+                appState.portals.push({
+                    id: 'portal-' + Date.now(),
+                    name,
+                    url,
+                    category,
+                    description: 'Custom added link in your VEX Arcade.'
+                });
+            }
+
+            persistCurrentUserData();
+            closePortalModal();
+            renderSidebar();
+            if (appState.activePortalId && editId === appState.activePortalId && url) {
+                launchPortalEmbed(editId);
+            } else {
+                renderArcadeHub();
+            }
+            showToast(`Saved ${name}`);
+        }
+
+        /* =====================================================================
+           BUILT-IN PLAYABLE HTML5 CANVAS GAMES
+           ===================================================================== */
+        function launchNativeGame(gameId) {
+            const meta = NATIVE_GAMES.find(g => g.id === gameId);
+            if (!meta) return;
+
+            stopNativeGameLoop();
+            appState.activePortalId = null;
+            appState.activeNativeGameId = gameId;
+
+            renderSidebar();
+            renderArcadeHub();
+
+            document.getElementById('stage-active-title').textContent = meta.name;
+            document.getElementById('stage-active-badge').textContent = meta.tag;
+            document.getElementById('stage-external-controls').classList.add('hidden');
+            document.getElementById('stage-iframe-wrap').classList.add('hidden');
+            document.getElementById('stage-canvas-wrap').classList.remove('hidden');
+
+            const canvas = document.getElementById('vex-game-canvas');
+            const hud = document.getElementById('canvas-hud');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = Math.max(600, Math.floor(rect.width));
+            canvas.height = Math.max(380, Math.floor(rect.height));
+
+            if (gameId === 'native-maritime') startMaritimeSim(canvas, hud);
+            else if (gameId === 'native-craft') startVexCraft2D(canvas, hud);
+            else if (gameId === 'native-ngon') startNGonArena(canvas, hud);
+            else if (gameId === 'native-drift') startCyberDrift(canvas, hud);
+            else if (gameId === 'native-slope') startVexSlope(canvas, hud);
+            else if (gameId === 'native-flappy') startJetpackPulse(canvas, hud);
+        }
+
+        function startMaritimeSim(canvas, hud) {
+            const ctx = canvas.getContext('2d');
+            const keys = {};
+            const ship = { x: 140, y: canvas.height / 2, angle: 0, speed: 0 };
+            let buoysCleared = 0;
+
+            const rocks = [
+                { x: canvas.width * 0.42, y: canvas.height * 0.28, r: 34 },
+                { x: canvas.width * 0.55, y: canvas.height * 0.72, r: 42 },
+                { x: canvas.width * 0.76, y: canvas.height * 0.36, r: 30 }
+            ];
+
+            let buoy = { x: canvas.width * 0.65, y: canvas.height * 0.48, r: 16 };
+
+            activeKeyDownHandler = e => { keys[e.key.toLowerCase()] = true; };
+            activeKeyUpHandler = e => { keys[e.key.toLowerCase()] = false; };
+            window.addEventListener('keydown', activeKeyDownHandler);
+            window.addEventListener('keyup', activeKeyUpHandler);
+
+            function loop() {
+                if (keys['w'] || keys['arrowup']) ship.speed = Math.min(3.6, ship.speed + 0.05);
+                if (keys['s'] || keys['arrowdown']) ship.speed = Math.max(-1.4, ship.speed - 0.05);
+                if (!keys['w'] && !keys['arrowup'] && !keys['s'] && !keys['arrowdown']) ship.speed *= 0.992;
+
+                const turnRate = 0.028 * (Math.abs(ship.speed) > 0.15 ? Math.sign(ship.speed) : 0.6);
+                if (keys['a'] || keys['arrowleft']) ship.angle -= turnRate;
+                if (keys['d'] || keys['arrowright']) ship.angle += turnRate;
+
+                ship.x += Math.cos(ship.angle) * ship.speed;
+                ship.y += Math.sin(ship.angle) * ship.speed;
+
+                ship.x = Math.max(24, Math.min(canvas.width - 24, ship.x));
+                ship.y = Math.max(24, Math.min(canvas.height - 24, ship.y));
+
+                // Check buoy checkpoint
+                if (Math.hypot(ship.x - buoy.x, ship.y - buoy.y) < buoy.r + 18) {
+                    buoysCleared++;
+                    buoy.x = 120 + Math.random() * (canvas.width - 240);
+                    buoy.y = 70 + Math.random() * (canvas.height - 140);
+                }
+
+                // Check shoal collision
+                for (const r of rocks) {
+                    if (Math.hypot(ship.x - r.x, ship.y - r.y) < r.r + 14) {
+                        ship.x = 120;
+                        ship.y = canvas.height / 2;
+                        ship.angle = 0;
+                        ship.speed = 0;
+                    }
+                }
+
+                ctx.fillStyle = '#071521';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Water grid
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+                ctx.lineWidth = 1;
+                for (let gx = 0; gx < canvas.width; gx += 48) {
+                    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+                }
+                for (let gy = 0; gy < canvas.height; gy += 48) {
+                    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+                }
+
+                // Shoals
+                for (const r of rocks) {
+                    ctx.fillStyle = '#2B2D31';
+                    ctx.strokeStyle = '#FF5E1A';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // Target Buoy
+                ctx.fillStyle = '#10B981';
+                ctx.beginPath();
+                ctx.arc(buoy.x, buoy.y, buoy.r, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Vessel
+                ctx.save();
+                ctx.translate(ship.x, ship.y);
+                ctx.rotate(ship.angle);
+                ctx.fillStyle = '#FF5E1A';
+                ctx.beginPath();
+                ctx.moveTo(22, 0);
+                ctx.lineTo(-16, -10);
+                ctx.lineTo(-12, 0);
+                ctx.lineTo(-16, 10);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                const knots = (ship.speed * 6.5).toFixed(1);
+                const heading = (((Math.round((ship.angle * 180) / Math.PI) + 90) % 360) + 360) % 360;
+                hud.innerHTML = `
+                    <span><strong>MARITIME SIMULATOR</strong> • W/S Throttle • A/D Helm</span>
+                    <span class="font-mono text-[#FF5E1A]">HDG ${String(heading).padStart(3, '0')}° • ${knots} KTS • BUOYS: ${buoysCleared}</span>
+                `;
+                activeGameRaf = requestAnimationFrame(loop);
+            }
+            loop();
+        }
+
+        function startVexCraft2D(canvas, hud) {
+            const ctx = canvas.getContext('2d');
+            const tile = 28;
+            const cols = Math.floor(canvas.width / tile);
+            const rows = Math.floor(canvas.height / tile);
+            const grid = Array.from({ length: rows }, (_, r) =>
+                Array.from({ length: cols }, (_, c) => {
+                    if (r < Math.floor(rows * 0.45)) return 0;
+                    if (r === Math.floor(rows * 0.45)) return 1;
+                    if (r > rows - 3) return 3;
+                    return (r + c) % 7 === 0 ? 4 : 2;
+                })
+            );
+            const colors = { 1: '#10B981', 2: '#6B4F3B', 3: '#3F3F46', 4: '#FF5E1A' };
+            const names = { 1: 'Turf', 2: 'Soil', 3: 'Stone', 4: 'VEX Ore' };
+            let selectedBlock = 4;
+
+            activeKeyDownHandler = e => {
+                if (['1', '2', '3', '4'].includes(e.key)) selectedBlock = Number(e.key);
+            };
+            activeMouseDownHandler = e => {
+                const rect = canvas.getBoundingClientRect();
+                const c = Math.floor((e.clientX - rect.left) / tile);
+                const r = Math.floor((e.clientY - rect.top) / tile);
+                if (r >= 0 && r < rows && c >= 0 && c < cols) {
+                    grid[r][c] = e.button === 2 ? selectedBlock : 0;
+                }
+            };
+            canvas.oncontextmenu = e => e.preventDefault();
+            window.addEventListener('keydown', activeKeyDownHandler);
+            canvas.addEventListener('mousedown', activeMouseDownHandler);
+
+            function draw() {
+                ctx.fillStyle = '#0B0E14';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const val = grid[r][c];
+                        if (val) {
+                            ctx.fillStyle = colors[val];
+                            ctx.fillRect(c * tile + 1, r * tile + 1, tile - 2, tile - 2);
+                        }
+                    }
+                }
+
+                hud.innerHTML = `
+                    <span><strong>VEX CRAFT 2D</strong> • Left Click Mine • Right Click Place • Keys 1-4 Block</span>
+                    <span class="font-mono text-[#FF5E1A]">ACTIVE BLOCK: [${selectedBlock}] ${names[selectedBlock]}</span>
+                `;
+                activeGameRaf = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function startNGonArena(canvas, hud) {
+            const ctx = canvas.getContext('2d');
+            const keys = {};
+            const player = { x: canvas.width / 2, y: canvas.height / 2, vx: 0, vy: 0 };
+            let mouseX = player.x + 50;
+            let mouseY = player.y;
+            const bullets = [];
+            const enemies = [];
+            let score = 0;
+
+            activeKeyDownHandler = e => { keys[e.key.toLowerCase()] = true; };
+            activeKeyUpHandler = e => { keys[e.key.toLowerCase()] = false; };
+            activeMouseMoveHandler = e => {
+                const rect = canvas.getBoundingClientRect();
+                mouseX = e.clientX - rect.left;
+                mouseY = e.clientY - rect.top;
+            };
+            activeMouseDownHandler = () => {
+                const ang = Math.atan2(mouseY - player.y, mouseX - player.x);
+                bullets.push({ x: player.x, y: player.y, vx: Math.cos(ang) * 9, vy: Math.sin(ang) * 9 });
+                player.vx -= Math.cos(ang) * 1.4;
+                player.vy -= Math.sin(ang) * 1.4;
+            };
+
+            window.addEventListener('keydown', activeKeyDownHandler);
+            window.addEventListener('keyup', activeKeyUpHandler);
+            canvas.addEventListener('mousemove', activeMouseMoveHandler);
+            canvas.addEventListener('mousedown', activeMouseDownHandler);
+
+            function step() {
+                if (keys['w'] || keys['arrowup']) player.vy -= 0.45;
+                if (keys['s'] || keys['arrowdown']) player.vy += 0.45;
+                if (keys['a'] || keys['arrowleft']) player.vx -= 0.45;
+                if (keys['d'] || keys['arrowright']) player.vx += 0.45;
+
+                player.vx *= 0.9;
+                player.vy *= 0.9;
+                player.x = Math.max(20, Math.min(canvas.width - 20, player.x + player.vx));
+                player.y = Math.max(20, Math.min(canvas.height - 20, player.y + player.vy));
+
+                if (Math.random() < 0.03) {
+                    const side = Math.floor(Math.random() * 4);
+                    const ex = side === 0 ? 0 : side === 1 ? canvas.width : Math.random() * canvas.width;
+                    const ey = side === 2 ? 0 : side === 3 ? canvas.height : Math.random() * canvas.height;
+                    enemies.push({ x: ex, y: ey, r: 16 });
+                }
+
+                ctx.fillStyle = '#090A0D';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                for (let i = bullets.length - 1; i >= 0; i--) {
+                    const b = bullets[i];
+                    b.x += b.vx;
+                    b.y += b.vy;
+                    ctx.fillStyle = '#FF5E1A';
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) bullets.splice(i, 1);
+                }
+
+                for (let i = enemies.length - 1; i >= 0; i--) {
+                    const en = enemies[i];
+                    const ang = Math.atan2(player.y - en.y, player.x - en.x);
+                    en.x += Math.cos(ang) * 2.1;
+                    en.y += Math.sin(ang) * 2.1;
+
+                    ctx.strokeStyle = '#FF5E1A';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(en.x - en.r, en.y - en.r, en.r * 2, en.r * 2);
+
+                    if (Math.hypot(player.x - en.x, player.y - en.y) < en.r + 14) {
+                        score = 0;
+                        enemies.length = 0;
+                        break;
+                    }
+
+                    for (let j = bullets.length - 1; j >= 0; j--) {
+                        if (Math.hypot(bullets[j].x - en.x, bullets[j].y - en.y) < en.r + 5) {
+                            enemies.splice(i, 1);
+                            bullets.splice(j, 1);
+                            score += 10;
+                            break;
+                        }
+                    }
+                }
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, 14, 0, Math.PI * 2);
+                ctx.fill();
+
+                hud.innerHTML = `
+                    <span><strong>N-GON VECTOR ARENA</strong> • WASD Move • Click to Fire (Recoil Propulsion)</span>
+                    <span class="font-mono text-[#FF5E1A]">SCORE: ${score}</span>
+                `;
+                activeGameRaf = requestAnimationFrame(step);
+            }
+            step();
+        }
+
+        function startVexSlope(canvas, hud) {
+            const ctx = canvas.getContext('2d');
+            const keys = {};
+            let ballX = 0; // -1 to 1 normalized lane position
+            let speed = 0.018;
+            let score = 0;
+            const blocks = [];
+
+            activeKeyDownHandler = e => { keys[e.key.toLowerCase()] = true; };
+            activeKeyUpHandler = e => { keys[e.key.toLowerCase()] = false; };
+            window.addEventListener('keydown', activeKeyDownHandler);
+            window.addEventListener('keyup', activeKeyUpHandler);
+
+            function frame() {
+                if (keys['a'] || keys['arrowleft']) ballX -= 0.032;
+                if (keys['d'] || keys['arrowright']) ballX += 0.032;
+                ballX = Math.max(-1.05, Math.min(1.05, ballX));
+
+                if (Math.random() < 0.045) {
+                    blocks.push({ lane: (Math.random() * 1.7) - 0.85, z: 1.0 });
+                }
+
+                speed = Math.min(0.038, speed + 0.00001);
+                score += 1;
+
+                ctx.fillStyle = '#090A0D';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const horizonY = canvas.height * 0.25;
+                const bottomY = canvas.height;
+                const centerX = canvas.width / 2;
+
+                // Perspective track edges
+                ctx.strokeStyle = '#FF5E1A';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(centerX - 60, horizonY);
+                ctx.lineTo(centerX - canvas.width * 0.42, bottomY);
+                ctx.moveTo(centerX + 60, horizonY);
+                ctx.lineTo(centerX + canvas.width * 0.42, bottomY);
+                ctx.stroke();
+
+                for (let i = blocks.length - 1; i >= 0; i--) {
+                    const b = blocks[i];
+                    b.z -= speed;
+                    const p = 1 - b.z;
+                    const y = horizonY + p * (bottomY - horizonY);
+                    const halfTrack = 60 + p * (canvas.width * 0.42 - 60);
+                    const bx = centerX + b.lane * halfTrack;
+                    const size = 10 + p * 38;
+
+                    ctx.fillStyle = '#FF5E1A';
+                    ctx.fillRect(bx - size / 2, y - size, size, size);
+
+                    if (p > 0.86 && p < 0.96 && Math.abs(b.lane - ballX) < 0.16) {
+                        score = 0;
+                        speed = 0.018;
+                        blocks.length = 0;
+                        break;
+                    }
+                    if (b.z <= 0) blocks.splice(i, 1);
+                }
+
+                // Player Sphere
+                const playerHalfTrack = 60 + 0.91 * (canvas.width * 0.42 - 60);
+                const px = centerX + ballX * playerHalfTrack;
+                const py = horizonY + 0.91 * (bottomY - horizonY);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(px, py - 14, 15, 0, Math.PI * 2);
+                ctx.fill();
+
+                hud.innerHTML = `
+                    <span><strong>VEX SLOPE RUNNER</strong> • A/D or Left/Right Arrows to Steer</span>
+                    <span class="font-mono text-[#FF5E1A]">DISTANCE: ${score}m</span>
+                `;
+                activeGameRaf = requestAnimationFrame(frame);
+            }
+            frame();
+        }
+
+        function startJetpackPulse(canvas, hud) {
+            const ctx = canvas.getContext('2d');
+            let py = canvas.height / 2;
+            let vy = 0;
+            const pipes = [];
+            let score = 0;
+            let frameCount = 0;
+
+            const boost = () => { vy = -6.8; };
+            activeKeyDownHandler = e => {
+                if (e.code === 'Space' || e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') {
+                    e.preventDefault();
+                    boost();
+                }
+            };
+            activeMouseDownHandler = () => boost();
+            window.addEventListener('keydown', activeKeyDownHandler);
+            canvas.addEventListener('mousedown', activeMouseDownHandler);
+
+            function loop() {
+                frameCount++;
+                vy += 0.36;
+                py += vy;
+
+                if (frameCount % 95 === 0) {
+                    const gapY = 90 + Math.random() * (canvas.height - 220);
+                    pipes.push({ x: canvas.width + 30, gapY, gapH: 135, passed: false });
+                }
+
+                ctx.fillStyle = '#090A0D';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                for (let i = pipes.length - 1; i >= 0; i--) {
+                    const p = pipes[i];
+                    p.x -= 4.2;
+
+                    ctx.fillStyle = '#26282C';
+                    ctx.strokeStyle = '#FF5E1A';
+                    ctx.lineWidth = 2;
+                    ctx.fillRect(p.x, 0, 46, p.gapY);
+                    ctx.strokeRect(p.x, 0, 46, p.gapY);
+                    ctx.fillRect(p.x, p.gapY + p.gapH, 46, canvas.height - (p.gapY + p.gapH));
+                    ctx.strokeRect(p.x, p.gapY + p.gapH, 46, canvas.height - (p.gapY + p.gapH));
+
+                    if (!p.passed && p.x + 46 < 110) {
+                        p.passed = true;
+                        score++;
+                    }
+
+                    if (110 + 14 > p.x && 110 - 14 < p.x + 46 && (py - 14 < p.gapY || py + 14 > p.gapY + p.gapH)) {
+                        py = canvas.height / 2;
+                        vy = 0;
+                        pipes.length = 0;
+                        score = 0;
+                        break;
+                    }
+                    if (p.x < -60) pipes.splice(i, 1);
+                }
+
+                if (py < 14 || py > canvas.height - 14) {
+                    py = canvas.height / 2;
+                    vy = 0;
+                    pipes.length = 0;
+                    score = 0;
+                }
+
+                ctx.fillStyle = '#FF5E1A';
+                ctx.beginPath();
+                ctx.arc(110, py, 14, 0, Math.PI * 2);
+                ctx.fill();
+
+                hud.innerHTML = `
+                    <span><strong>JETPACK PULSE</strong> • Click, Space, or W to Thrust</span>
+                    <span class="font-mono text-[#FF5E1A]">GATES CLEARED: ${score}</span>
+                `;
+                activeGameRaf = requestAnimationFrame(loop);
+            }
+            loop();
+        }
+
+        function startCyberDrift(canvas, hud) {
+            const ctx = canvas.getContext('2d');
+            let carX = canvas.width / 2;
+            const keys = {};
+            const obstacles = [];
+            let distance = 0;
+
+            activeKeyDownHandler = e => { keys[e.key.toLowerCase()] = true; };
+            activeKeyUpHandler = e => { keys[e.key.toLowerCase()] = false; };
+            window.addEventListener('keydown', activeKeyDownHandler);
+            window.addEventListener('keyup', activeKeyUpHandler);
+
+            function tick() {
+                if (keys['a'] || keys['arrowleft']) carX -= 6;
+                if (keys['d'] || keys['arrowright']) carX += 6;
+                carX = Math.max(40, Math.min(canvas.width - 40, carX));
+
+                if (Math.random() < 0.04) {
+                    obstacles.push({ x: 40 + Math.random() * (canvas.width - 80), y: -30, w: 46, h: 22 });
+                }
+
+                ctx.fillStyle = '#090A0D';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                distance += 1;
+                for (let i = obstacles.length - 1; i >= 0; i--) {
+                    const o = obstacles[i];
+                    o.y += 5.5;
+                    ctx.fillStyle = '#26282C';
+                    ctx.strokeStyle = '#FF5E1A';
+                    ctx.fillRect(o.x - o.w / 2, o.y, o.w, o.h);
+                    ctx.strokeRect(o.x - o.w / 2, o.y, o.w, o.h);
+
+                    if (Math.abs(o.x - carX) < 34 && o.y + o.h > canvas.height - 64 && o.y < canvas.height - 28) {
+                        distance = 0;
+                        obstacles.length = 0;
+                        break;
+                    }
+                    if (o.y > canvas.height) obstacles.splice(i, 1);
+                }
+
+                ctx.fillStyle = '#FF5E1A';
+                ctx.fillRect(carX - 14, canvas.height - 60, 28, 42);
+
+                hud.innerHTML = `
+                    <span><strong>CYBER DRIFT</strong> • A / D or Left / Right Arrows</span>
+                    <span class="font-mono text-[#FF5E1A]">DISTANCE: ${distance}m</span>
+                `;
+                activeGameRaf = requestAnimationFrame(tick);
+            }
+            tick();
+        }
+
+        /* =====================================================================
+           MESSAGING, VEX AI ENGINE, USER DOCK, VOICE, SETTINGS & ROSTER
+           ===================================================================== */
+        function quickSwitchSavedAccount(email) {
+            const accounts = getAllAccounts();
+            const acc = accounts[email.toLowerCase()];
+            if (!acc) return;
+            localStorage.setItem(STORAGE_SESSION_KEY, acc.email.toLowerCase());
+            loadUserIntoApp(acc);
+            showToast(`Signed in as ${acc.displayName}`);
+        }
+
+        function getStatusDotClass(status) {
+            if (status === 'idle') return 'bg-amber-400';
+            if (status === 'dnd') return 'bg-red-500';
+            if (status === 'invisible') return 'bg-zinc-500';
+            return 'bg-emerald-500';
+        }
+
+        function getTimeString() {
+            const now = new Date();
+            return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function syncUserDock() {
+            const u = appState.currentUser;
+            if (!u) return;
+            document.getElementById('dock-avatar-wrap').innerHTML = renderAvatarHtml(u, 'w-8 h-8', 'text-xs');
+            document.getElementById('dock-status-indicator').className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${getStatusDotClass(u.status)} border-2 border-[#111214]`;
+            document.getElementById('dock-display-name').textContent = u.displayName;
+            document.getElementById('dock-username-sub').textContent = '@' + u.username;
+        }
+
+        function toggleStatusPicker() {
+            document.getElementById('status-picker').classList.toggle('hidden');
+        }
+
+        function updateStatus(newStatus) {
+            if (!appState.currentUser) return;
+            appState.currentUser.status = newStatus;
+            document.getElementById('status-picker').classList.add('hidden');
+            syncUserDock();
+            renderRightRoster();
+            persistCurrentUserData();
+        }
+
+        function toggleMute() {
+            if (!appState.currentUser) return;
+            appState.currentUser.muted = !appState.currentUser.muted;
+            document.getElementById('svg-mic-on').classList.toggle('hidden', appState.currentUser.muted);
+            document.getElementById('svg-mic-off').classList.toggle('hidden', !appState.currentUser.muted);
+            showToast(appState.currentUser.muted ? 'Microphone Muted' : 'Microphone Unmuted');
+        }
+
+        function toggleDeafen() {
+            if (!appState.currentUser) return;
+            appState.currentUser.deafened = !appState.currentUser.deafened;
+            document.getElementById('svg-deafen-on').classList.toggle('hidden', appState.currentUser.deafened);
+            document.getElementById('svg-deafen-off').classList.toggle('hidden', !appState.currentUser.deafened);
+            showToast(appState.currentUser.deafened ? 'Audio Deafened' : 'Audio Undeafened');
+        }
+
+        function joinVoice(channelId, channelName, serverName) {
+            appState.connectedVoiceId = channelId;
+            document.getElementById('voice-status-panel').classList.remove('hidden');
+            document.getElementById('voice-status-sub').textContent = `${channelName} / ${serverName}`;
+            document.getElementById('voice-stage').classList.remove('hidden');
+            document.getElementById('voice-stage-title').textContent = `${channelName} — Voice Connected`;
+            document.getElementById('voice-stage-users').innerHTML = `
+                <div class="bg-[#1E1F22] border border-[#FF5E1A]/40 rounded-lg p-3 flex items-center gap-2.5">
+                    ${renderAvatarHtml(appState.currentUser, 'w-9 h-9 animate-voice', 'text-xs')}
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate">${escapeHtml(appState.currentUser.displayName)}</div>
+                        <div class="text-[11px] text-[#FF5E1A]">Connected</div>
+                    </div>
+                </div>
+            `;
+            renderSidebar();
+            showToast(`Joined ${channelName}`);
+        }
+
+        function disconnectVoice() {
+            appState.connectedVoiceId = null;
+            document.getElementById('voice-status-panel').classList.add('hidden');
+            document.getElementById('voice-stage').classList.add('hidden');
+            renderSidebar();
+            showToast('Disconnected from voice');
+        }
+
+        function getActiveStreamKey() {
+            if (appState.viewMode === 'home') {
+                return 'dm-' + appState.activeDmId;
+            }
+            return appState.activeChannelId;
+        }
+
+        function resolveAuthorEntity(authorId) {
+            if (authorId === 'vex-ai') return VEX_AI_ENTITY;
+            if (appState.currentUser && authorId === appState.currentUser.id) return appState.currentUser;
+            const friend = appState.friends.find(f => f.id === authorId);
+            if (friend) return friend;
+            return { id: authorId, displayName: 'Member', username: 'member', status: 'online', bio: 'VEX CHAT User' };
+        }
+
+        function formatMessageText(text) {
+            let safe = escapeHtml(text || '');
+            safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+            safe = safe.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-[#111214] text-[#FF7336] text-xs">$1</code>');
+            safe = safe.replace(/\n/g, '<br>');
+            return safe;
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('message-list');
+            const input = document.getElementById('message-input');
+            const key = getActiveStreamKey();
+            const list = appState.messages[key] || [];
+
+            if (appState.viewMode === 'home') {
+                const target = appState.activeDmId === 'vex-ai'
+                    ? VEX_AI_ENTITY
+                    : (appState.friends.find(f => f.id === appState.activeDmId) || VEX_AI_ENTITY);
+                input.placeholder = `Message @${target.displayName}`;
+            } else {
+                input.placeholder = `Message #${appState.activeChannelId} (mention @VEX for AI)`;
+            }
+
+            if (!list.length) {
+                container.innerHTML = `
+                    <div class="pt-10 pb-4 px-2">
+                        <div class="w-12 h-12 rounded-full bg-[#26282C] border border-white/10 flex items-center justify-center text-[#FF5E1A] font-extrabold text-xl mb-3">#</div>
+                        <h3 class="text-xl font-bold text-white">Welcome to the start of this conversation</h3>
+                        <p class="text-xs text-[#949BA4] mt-1">Send a message below or mention <code class="text-[#FF5E1A]">@VEX</code> for instant AI help.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(msg => {
+                const author = resolveAuthorEntity(msg.authorId);
+                return `
+                    <div class="group flex items-start gap-3.5 px-2 py-2 rounded-lg hover:bg-[#26282C]/50 transition animate-msg">
+                        <div onclick="openProfilePopout(event, '${author.id}')" class="cursor-pointer mt-0.5">
+                            ${renderAvatarHtml(author, 'w-10 h-10', 'text-sm')}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span onclick="openProfilePopout(event, '${author.id}')" class="text-sm font-semibold text-white hover:underline cursor-pointer">
+                                    ${escapeHtml(author.displayName)}
+                                </span>
+                                ${author.isAI ? '<span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-[#FF5E1A] text-black">AI</span>' : ''}
+                                <span class="text-[11px] text-[#949BA4]">${escapeHtml(msg.timestamp || '')}</span>
+                            </div>
+                            ${msg.text ? `<div class="text-sm text-[#DBDEE1] leading-relaxed mt-0.5 break-words">${formatMessageText(msg.text)}</div>` : ''}
+                            ${msg.imageUrl ? `<img src="${msg.imageUrl}" alt="Attachment" class="mt-2 max-h-64 rounded-lg border border-white/10 object-contain bg-black/40">` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function generateVexAiReply(prompt) {
+            const q = prompt.toLowerCase();
+            if (q.includes('help') || q.includes('commands')) {
+                return 'Here is what you can do in **VEX CHAT**:\n• Switch to the **VEX Arcade** (orange play button on the left rail) to play **Maritime Ship Simulator**, **N-Gon**, **GUST**, **Zinc**, **CrazyGames**, or **Poki**.\n• Open **Friends -> Add Friend** to add friends by username.\n• Click the **Settings gear** in the bottom-left dock to upload a custom profile picture.';
+            }
+            if (q.includes('game') || q.includes('maritime') || q.includes('gust') || q.includes('zinc')) {
+                return 'Click the orange **Play / Arcade** icon on the far-left rail to launch **GUST Browser**, **Zinc Browser**, **N-Gon**, **CrazyGames**, **Poki**, or the built-in **Maritime Ship Simulator**.';
+            }
+            if (q.includes('hello') || q.includes('hi') || q.includes('hey')) {
+                return `Hey **${appState.currentUser.displayName}**! What are we working on today?`;
+            }
+            return `Got it, **${appState.currentUser.displayName}**. Here is a quick response to "${prompt.slice(0, 80)}":\n\nEverything in your **VEX CHAT** workspace is saved locally in your browser and ready for GitHub Pages deployment. Let me know if you want code, game tips, or workspace setup help!`;
+        }
+
+        function handleSendMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (!text || !appState.currentUser) return;
+
+            const key = getActiveStreamKey();
+            if (!appState.messages[key]) appState.messages[key] = [];
+
+            appState.messages[key].push({
+                id: 'm-' + Date.now(),
+                authorId: appState.currentUser.id,
+                timestamp: getTimeString(),
+                text
+            });
+
+            input.value = '';
+            persistCurrentUserData();
+            renderMessages();
+
+            const isVexDm = appState.viewMode === 'home' && appState.activeDmId === 'vex-ai';
+            const mentionsVex = text.toLowerCase().includes('@vex');
+
+            if (isVexDm || mentionsVex) {
+                const typingBar = document.getElementById('typing-bar');
+                typingBar.classList.remove('opacity-0');
+                setTimeout(() => {
+                    typingBar.classList.add('opacity-0');
+                    appState.messages[key].push({
+                        id: 'ai-' + Date.now(),
+                        authorId: 'vex-ai',
+                        timestamp: getTimeString(),
+                        text: generateVexAiReply(text)
+                    });
+                    persistCurrentUserData();
+                    if (getActiveStreamKey() === key) renderMessages();
+                }, 480);
+            }
+        }
+
+        function triggerChatImageUpload() {
+            document.getElementById('chat-image-input').click();
+        }
+
+        async function handleChatImageSelected(event) {
+            const file = event.target.files?.[0];
+            if (!file || !appState.currentUser) return;
+            try {
+                const dataUrl = await compressImageFile(file, 480);
+                const key = getActiveStreamKey();
+                if (!appState.messages[key]) appState.messages[key] = [];
+                appState.messages[key].push({
+                    id: 'img-' + Date.now(),
+                    authorId: appState.currentUser.id,
+                    timestamp: getTimeString(),
+                    text: '',
+                    imageUrl: dataUrl
+                });
+                persistCurrentUserData();
+                renderMessages();
+            } catch {
+                showToast('Could not attach image');
+            }
+            event.target.value = '';
+        }
+
+        function renderRightRoster() {
+            const container = document.getElementById('member-roster');
+            if (!appState.currentUser) return;
+
+            const onlineFriends = appState.friends;
+            container.innerHTML = `
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#949BA4] px-2 mb-1.5">
+                        Intelligence — 1
+                    </div>
+                    <div onclick="openProfilePopout(event, 'vex-ai')" class="flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-[#26282C] cursor-pointer transition">
+                        <div class="relative">
+                            ${renderAvatarHtml(VEX_AI_ENTITY, 'w-8 h-8', 'text-xs')}
+                            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#18191C]"></span>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-semibold text-white truncate">VEX AI</span>
+                                <span class="text-[9px] font-extrabold px-1 rounded bg-[#FF5E1A] text-black">AI</span>
+                            </div>
+                            <div class="text-[11px] text-[#949BA4] truncate">Online & Ready</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#949BA4] px-2 mb-1.5">
+                        Online — ${1 + onlineFriends.length}
+                    </div>
+                    <div class="space-y-0.5">
+                        <div onclick="openProfilePopout(event, '${appState.currentUser.id}')" class="flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-[#26282C] cursor-pointer transition">
+                            <div class="relative">
+                                ${renderAvatarHtml(appState.currentUser, 'w-8 h-8', 'text-xs')}
+                                <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${getStatusDotClass(appState.currentUser.status)} border-2 border-[#18191C]"></span>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold text-white truncate">${escapeHtml(appState.currentUser.displayName)} <span class="text-[#949BA4] font-normal">(You)</span></div>
+                                <div class="text-[11px] text-[#949BA4] truncate">${escapeHtml(appState.currentUser.bio || 'Active')}</div>
+                            </div>
+                        </div>
+                        ${onlineFriends.map(f => `
+                            <div onclick="openProfilePopout(event, '${f.id}')" class="flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-[#26282C] cursor-pointer transition">
+                                <div class="relative">
+                                    ${renderAvatarHtml(f, 'w-8 h-8', 'text-xs')}
+                                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${getStatusDotClass(f.status)} border-2 border-[#18191C]"></span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-white truncate">${escapeHtml(f.displayName)}</div>
+                                    <div class="text-[11px] text-[#949BA4] truncate">@${escapeHtml(f.username)}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        let popoutTargetId = null;
+        function openProfilePopout(event, entityId) {
+            event.stopPropagation();
+            const entity = resolveAuthorEntity(entityId);
+            popoutTargetId = entity.id;
+
+            const pop = document.getElementById('profile-popout');
+            document.getElementById('popout-avatar').innerHTML = renderAvatarHtml(entity, 'w-full h-full', 'text-lg');
+            document.getElementById('popout-status').className = `absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full ${getStatusDotClass(entity.status)} border-[3px] border-[#111214]`;
+            document.getElementById('popout-name').textContent = entity.displayName;
+            document.getElementById('popout-badge').classList.toggle('hidden', !entity.isAI);
+            document.getElementById('popout-handle').textContent = '@' + entity.username;
+            document.getElementById('popout-bio').textContent = entity.bio || 'VEX CHAT Member';
+            document.getElementById('popout-dm-box').classList.toggle('hidden', entity.id === appState.currentUser?.id);
+
+            const x = Math.min(window.innerWidth - 300, Math.max(12, event.clientX - 140));
+            const y = Math.min(window.innerHeight - 310, Math.max(12, event.clientY + 12));
+            pop.style.left = x + 'px';
+            pop.style.top = y + 'px';
+            pop.classList.remove('hidden');
+        }
+
+        function sendPopoutDm() {
+            const input = document.getElementById('popout-dm-input');
+            const msg = input.value.trim();
+            if (!msg || !popoutTargetId) return;
+            input.value = '';
+            document.getElementById('profile-popout').classList.add('hidden');
+            openDirectMessage(popoutTargetId);
+            document.getElementById('message-input').value = msg;
+            handleSendMessage(new Event('submit'));
+        }
+
+        function openSettingsModal() {
+            const u = appState.currentUser;
+            if (!u) return;
+            pendingSettingsAvatarDataUrl = undefined;
+            document.getElementById('settings-avatar-preview').innerHTML = renderAvatarHtml(u, 'w-16 h-16', 'text-lg');
+            document.getElementById('settings-displayname').value = u.displayName;
+            document.getElementById('settings-bio').value = u.bio || '';
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        async function handleSettingsFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                pendingSettingsAvatarDataUrl = await compressImageFile(file, 220);
+                document.getElementById('settings-avatar-preview').innerHTML = `<img src="${pendingSettingsAvatarDataUrl}" class="w-full h-full object-cover">`;
+            } catch {
+                showToast('Could not read image file');
+            }
+        }
+
+        function removeCustomAvatar() {
+            pendingSettingsAvatarDataUrl = null;
+            const previewEntity = { ...appState.currentUser, avatarDataUrl: null };
+            document.getElementById('settings-avatar-preview').innerHTML = renderAvatarHtml(previewEntity, 'w-16 h-16', 'text-lg');
+        }
+
+        function saveSettings() {
+            const u = appState.currentUser;
+            if (!u) return;
+            const newName = document.getElementById('settings-displayname').value.trim();
+            const newBio = document.getElementById('settings-bio').value.trim();
+            if (newName) u.displayName = newName;
+            u.bio = newBio || 'Active on VEX CHAT';
+            if (pendingSettingsAvatarDataUrl !== undefined) {
+                u.avatarDataUrl = pendingSettingsAvatarDataUrl;
+            }
+            persistCurrentUserData();
+            syncUserDock();
+            renderRightRoster();
+            if (appState.viewMode !== 'arcade') renderMessages();
+            closeSettingsModal();
+            showToast('Profile settings saved');
+        }
+
+        /* =====================================================================
+           CREATE SERVER MODAL & RESPONSIVE DRAWERS
+           ===================================================================== */
+        function openCreateServerModal() {
+            document.getElementById('create-server-modal').classList.remove('hidden');
+        }
+
+        function closeCreateServerModal() {
+            document.getElementById('create-server-modal').classList.add('hidden');
+        }
+
+        function handleCreateServer(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-server-name');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const srvId = 'srv-' + Date.now();
+            const genId = 'gen-' + Date.now();
+            const vcId = 'vc-' + Date.now();
+
+            appState.servers.push({
+                id: srvId,
+                name,
+                categories: [
+                    {
+                        name: 'TEXT CHANNELS',
+                        channels: [{ id: genId, name: 'general', type: 'text', topic: `Welcome to ${name}` }]
+                    },
+                    {
+                        name: 'VOICE CHANNELS',
+                        channels: [{ id: vcId, name: 'General Voice', type: 'voice' }]
+                    }
+                ]
+            });
+
+            appState.messages[genId] = [
+                {
+                    id: 'msg-' + Date.now(),
+                    authorId: 'vex-ai',
+                    timestamp: getTimeString(),
+                    text: `Created **${name}**. Mention \`@VEX\` anytime for assistance.`
+                }
+            ];
+
+            input.value = '';
+            persistCurrentUserData();
+            closeCreateServerModal();
+            selectServer(srvId);
+            showToast(`Created "${name}"`);
+        }
+
+        function toggleMobileLeft() {
+            const sidebar = document.getElementById('left-sidebar');
+            const backdrop = document.getElementById('mobile-backdrop');
+            const open = sidebar.classList.contains('-translate-x-full');
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                closeMobileDrawers();
+            }
+        }
+
+        function toggleRightRoster() {
+            const right = document.getElementById('right-sidebar');
+            const backdrop = document.getElementById('mobile-backdrop');
+            if (window.innerWidth < 1024) {
+                const open = right.classList.contains('translate-x-full');
+                if (open) {
+                    right.classList.remove('translate-x-full');
+                    backdrop.classList.remove('hidden');
+                } else {
+                    closeMobileDrawers();
+                }
+            } else {
+                appState.showMemberList = !appState.showMemberList;
+                right.classList.toggle('lg:hidden', !appState.showMemberList);
+            }
+        }
+
+        function closeMobileDrawers() {
+            document.getElementById('left-sidebar').classList.add('-translate-x-full');
+            document.getElementById('right-sidebar').classList.add('translate-x-full');
+            document.getElementById('mobile-backdrop').classList.add('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(text) {
+            const el = document.getElementById('toast');
+            el.textContent = text;
+            el.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+        }
+
+        /* =====================================================================
+           BOOTSTRAPPING ON LOAD
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            document.addEventListener('click', (e) => {
+                const pop = document.getElementById('profile-popout');
+                if (!pop.classList.contains('hidden') && !pop.contains(e.target)) {
+                    pop.classList.add('hidden');
+                }
+            });
+
+            // Auto-restore active session if logged in previously
+            const activeEmail = localStorage.getItem(STORAGE_SESSION_KEY);
+            const accounts = getAllAccounts();
+            if (activeEmail && accounts[activeEmail]) {
+                loadUserIntoApp(accounts[activeEmail]);
+            } else {
+                // Default to Create Account if no accounts exist yet so new users can add their account immediately
+                if (Object.keys(accounts).length === 0) {
+                    setAuthMode('register');
+                }
+                renderSavedAccountsOnLogin();
+            }
+        });
+    </script>
+</body>
+</html>
