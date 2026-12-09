@@ -467,6 +467,27 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </div>
+                    <!-- Discord-Style Notification Bell & Inbox -->
+                    <div class="relative">
+                        <button id="btn-notification-bell" onclick="toggleNotificationsPopover()" title="Inbox & Friend Requests" class="relative p-1.5 rounded hover:bg-[#2B2D31] text-[#B5BAC1] hover:text-white transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            <span id="notif-bell-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#FF5E1A] text-black text-[10px] font-extrabold flex items-center justify-center border-2 border-[#1E1F22]">0</span>
+                        </button>
+
+                        <!-- Notification Inbox Dropdown -->
+                        <div id="notifications-popover" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#18191C] border border-white/10 rounded-xl shadow-[0_18px_48px_rgba(0,0,0,0.85)] z-50 overflow-hidden animate-pop">
+                            <div class="px-4 py-3 bg-[#111214] border-b border-white/[0.06] flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-white text-xs uppercase tracking-wider">Inbox</span>
+                                    <span id="inbox-total-pill" class="px-1.5 py-0.2 rounded bg-[#FF5E1A]/20 text-[#FF5E1A] text-[10px] font-extrabold">0 New</span>
+                                </div>
+                                <button onclick="markAllNotificationsRead()" class="text-[11px] font-semibold text-[#949BA4] hover:text-white transition">Mark all read</button>
+                            </div>
+                            <div id="notifications-list" class="max-h-80 overflow-y-auto divide-y divide-white/[0.05]"></div>
+                        </div>
+                    </div>
                     <button onclick="toggleRightRoster()" title="Toggle Member List" class="p-1.5 rounded hover:bg-[#2B2D31] text-[#B5BAC1] hover:text-white transition">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
@@ -480,6 +501,10 @@
                 <div class="px-6 py-3 border-b border-white/[0.05] flex flex-wrap items-center gap-2 bg-[#1E1F22]">
                     <button onclick="setFriendsTab('online')" id="ftab-online" class="px-3 py-1 rounded text-xs font-semibold bg-[#2B2D31] text-white transition">Online</button>
                     <button onclick="setFriendsTab('all')" id="ftab-all" class="px-3 py-1 rounded text-xs font-semibold text-[#B5BAC1] hover:bg-[#2B2D31] hover:text-white transition">All</button>
+                    <button onclick="setFriendsTab('pending')" id="ftab-pending" class="px-3 py-1 rounded text-xs font-semibold text-[#B5BAC1] hover:bg-[#2B2D31] hover:text-white transition inline-flex items-center gap-1.5">
+                        <span>Pending</span>
+                        <span id="pending-tab-badge" class="hidden px-1.5 py-0.2 rounded-full bg-[#FF5E1A] text-black text-[10px] font-extrabold">0</span>
+                    </button>
                     <button onclick="setFriendsTab('add')" id="ftab-add" class="px-3 py-1 rounded text-xs font-bold bg-[#FF5E1A] text-black hover:bg-[#FF7336] transition">Add Friend</button>
                 </div>
 
@@ -611,6 +636,10 @@
                     <input id="settings-displayname" type="text" maxlength="24" class="w-full px-3 py-2 rounded bg-[#1E1F22] border border-black/40 text-sm text-white focus:outline-none focus:border-[#FF5E1A]">
                 </div>
                 <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1">Your Unique Username (Share with friends)</label>
+                    <div id="settings-username-badge" class="px-3 py-2 rounded bg-[#111214] border border-white/[0.06] text-xs font-mono text-[#FF7336] select-all">@username</div>
+                </div>
+                <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-[#B5BAC1] mb-1">Online Status</label>
                     <select id="settings-status" class="w-full px-3 py-2 rounded bg-[#1E1F22] border border-black/40 text-sm text-white focus:outline-none focus:border-[#FF5E1A]">
                         <option value="online">Online</option>
@@ -698,13 +727,274 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         /* =========================================================================
-           STATE & STORAGE CONSTANTS
+           REAL-TIME CLOUD BACKEND & LOCAL FALLBACK CONSTANTS
            ========================================================================= */
         const STORAGE_ACCOUNTS_KEY = 'vex_chat_accounts_v2';
         const STORAGE_SESSION_KEY = 'vex_chat_active_session_v2';
 
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'vex-chat-live';
+        let db = null;
+        let auth = null;
+        let cloudUserReady = false;
+        let unsubscribeUsers = null;
+        let unsubscribeActiveMessages = null;
+        let unsubscribePublicServers = null;
+        let unsubscribeFriendRequests = null;
+        let unsubscribeInboxNotifs = null;
+
+        async function initCloudBackend() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                cloudUserReady = true;
+                if (cloudUserReady) {
+                    startGlobalDirectorySync();
+                    startPublicServersSync();
+                    if (currentUser) {
+                        startFriendRequestsAndNotifsSync();
+                    }
+                }
+            } catch (err) {
+                console.warn('Running in local mode:', err);
+            }
+        }
+
+        function startFriendRequestsAndNotifsSync() {
+            if (!db || !cloudUserReady || !auth?.currentUser || !currentUser) return;
+            if (unsubscribeFriendRequests) unsubscribeFriendRequests();
+            if (unsubscribeInboxNotifs) unsubscribeInboxNotifs();
+
+            const reqCol = collection(db, 'artifacts', appId, 'public', 'data', 'vex_friend_requests');
+            unsubscribeFriendRequests = onSnapshot(reqCol, snapshot => {
+                const incoming = [];
+                snapshot.forEach(d => {
+                    const data = d.data();
+                    if (data.toUsername === currentUser.username && data.status === 'pending') {
+                        incoming.push({ id: d.id, ...data });
+                    }
+                    // Auto-sync accepted outgoing requests into friends list
+                    if (data.fromUsername === currentUser.username && data.status === 'accepted') {
+                        if (!appState.friends.some(f => f.username === data.toUsername)) {
+                            const targetUser = appState.directoryUsers.find(u => u.username === data.toUsername);
+                            appState.friends.push({
+                                id: data.toId || ('user-' + data.toUsername),
+                                displayName: targetUser?.displayName || data.toDisplayName || data.toUsername,
+                                username: data.toUsername,
+                                status: targetUser?.status || 'online',
+                                avatarDataUrl: targetUser?.avatarDataUrl || '',
+                                activity: 'Online on VEX CHAT',
+                                isAI: false
+                            });
+                            persistCurrentUserWorkspace();
+                            renderDmList();
+                            renderRightRoster();
+                        }
+                    }
+                });
+                appState.pendingRequests = incoming;
+                updateNotificationBadges();
+                if (appState.view === 'friends' && appState.friendsTab === 'pending') {
+                    renderFriendsList();
+                }
+            }, err => console.warn('Friend requests listener:', err));
+
+            const notifCol = collection(db, 'artifacts', appId, 'public', 'data', 'vex_notifications');
+            unsubscribeInboxNotifs = onSnapshot(notifCol, snapshot => {
+                const mine = [];
+                snapshot.forEach(d => {
+                    const data = d.data();
+                    if (data.toUsername === currentUser.username) {
+                        mine.push({ id: d.id, ...data });
+                    }
+                });
+                mine.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                appState.notifications = mine.slice(0, 25);
+                updateNotificationBadges();
+            }, err => console.warn('Notifications listener:', err));
+        }
+
+        function updateNotificationBadges() {
+            const pendingCount = appState.pendingRequests.length;
+            const unreadNotifs = appState.notifications.filter(n => !n.read).length;
+            const totalBadge = pendingCount + unreadNotifs;
+
+            const bellBadge = document.getElementById('notif-bell-badge');
+            const pendingTabBadge = document.getElementById('pending-tab-badge');
+            const inboxPill = document.getElementById('inbox-total-pill');
+
+            if (bellBadge) {
+                bellBadge.textContent = totalBadge > 9 ? '9+' : String(totalBadge);
+                bellBadge.classList.toggle('hidden', totalBadge === 0);
+            }
+            if (pendingTabBadge) {
+                pendingTabBadge.textContent = String(pendingCount);
+                pendingTabBadge.classList.toggle('hidden', pendingCount === 0);
+            }
+            if (inboxPill) {
+                inboxPill.textContent = `${totalBadge} New`;
+            }
+            renderNotificationsPopover();
+        }
+
+        function toggleNotificationsPopover() {
+            const pop = document.getElementById('notifications-popover');
+            pop.classList.toggle('hidden');
+            if (!pop.classList.contains('hidden')) {
+                renderNotificationsPopover();
+            }
+        }
+
+        function renderNotificationsPopover() {
+            const listEl = document.getElementById('notifications-list');
+            if (!listEl) return;
+
+            const itemsHtml = [];
+
+            appState.pendingRequests.forEach(req => {
+                itemsHtml.push(`
+                    <div class="p-3 bg-[#FF5E1A]/[0.07] hover:bg-[#26282C] transition flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${renderAvatarHtml({ displayName: req.fromDisplayName, avatarDataUrl: req.fromAvatar }, 'w-9 h-9', 'text-xs')}
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white truncate">${escapeHtml(req.fromDisplayName)}</div>
+                                <div class="text-[11px] text-[#FF7336] font-medium truncate">Sent you a friend request</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="acceptFriendRequest('${req.id}')" title="Accept" class="w-7 h-7 rounded-full bg-emerald-500/20 hover:bg-emerald-500 text-emerald-400 hover:text-black flex items-center justify-center font-bold text-xs transition">✓</button>
+                            <button onclick="declineFriendRequest('${req.id}')" title="Ignore" class="w-7 h-7 rounded-full bg-red-500/20 hover:bg-red-500 text-red-400 hover:text-white flex items-center justify-center font-bold text-xs transition">✕</button>
+                        </div>
+                    </div>
+                `);
+            });
+
+            appState.notifications.forEach(n => {
+                itemsHtml.push(`
+                    <div onclick="handleNotificationClick('${n.id}', '${escapeHtml(n.fromId || '')}')" class="p-3 hover:bg-[#26282C] cursor-pointer transition flex items-start gap-2.5 ${n.read ? 'opacity-65' : ''}">
+                        <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.read ? 'bg-transparent' : 'bg-[#FF5E1A]'}"></span>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold text-white truncate">${escapeHtml(n.title || 'New Notification')}</div>
+                            <div class="text-[11px] text-[#B5BAC1] line-clamp-2 mt-0.5">${escapeHtml(n.body || '')}</div>
+                        </div>
+                    </div>
+                `);
+            });
+
+            if (!itemsHtml.length) {
+                listEl.innerHTML = `
+                    <div class="p-8 text-center">
+                        <div class="text-xs font-bold text-white">You're all caught up!</div>
+                        <div class="text-[11px] text-[#949BA4] mt-1">New friend requests and messages will appear here.</div>
+                    </div>
+                `;
+            } else {
+                listEl.innerHTML = itemsHtml.join('');
+            }
+        }
+
+        async function markAllNotificationsRead() {
+            appState.notifications.forEach(n => { n.read = true; });
+            updateNotificationBadges();
+            if (db && cloudUserReady && auth?.currentUser) {
+                for (const n of appState.notifications) {
+                    try {
+                        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_notifications', n.id), { read: true });
+                    } catch (e) {}
+                }
+            }
+        }
+
+        async function handleNotificationClick(notifId, fromId) {
+            const item = appState.notifications.find(n => n.id === notifId);
+            if (item) item.read = true;
+            updateNotificationBadges();
+            document.getElementById('notifications-popover').classList.add('hidden');
+            if (db && cloudUserReady && auth?.currentUser) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_notifications', notifId), { read: true });
+                } catch (e) {}
+            }
+            if (fromId && appState.friends.some(f => f.id === fromId)) {
+                openDirectMessage(fromId);
+            }
+        }
+
+        async function acceptFriendRequest(reqId) {
+            const req = appState.pendingRequests.find(r => r.id === reqId);
+            if (!req) return;
+
+            if (!appState.friends.some(f => f.username === req.fromUsername)) {
+                appState.friends.push({
+                    id: req.fromId,
+                    displayName: req.fromDisplayName,
+                    username: req.fromUsername,
+                    status: 'online',
+                    avatarDataUrl: req.fromAvatar || '',
+                    activity: 'Online on VEX CHAT',
+                    isAI: false
+                });
+            }
+            appState.pendingRequests = appState.pendingRequests.filter(r => r.id !== reqId);
+            persistCurrentUserWorkspace();
+            renderDmList();
+            renderRightRoster();
+            updateNotificationBadges();
+            if (appState.view === 'friends') renderFriendsList();
+
+            if (db && cloudUserReady && auth?.currentUser) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_friend_requests', reqId), {
+                        status: 'accepted',
+                        toId: currentUser.id,
+                        toDisplayName: currentUser.displayName
+                    });
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_notifications', 'notif-' + Date.now()), {
+                        toUsername: req.fromUsername,
+                        fromId: currentUser.id,
+                        title: `${currentUser.displayName} accepted your friend request`,
+                        body: `You and @${currentUser.username} are now friends on VEX CHAT!`,
+                        read: false,
+                        createdAt: Date.now()
+                    });
+                } catch (e) {}
+            }
+        }
+
+        async function declineFriendRequest(reqId) {
+            appState.pendingRequests = appState.pendingRequests.filter(r => r.id !== reqId);
+            updateNotificationBadges();
+            if (appState.view === 'friends') renderFriendsList();
+            if (db && cloudUserReady && auth?.currentUser) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_friend_requests', reqId), {
+                        status: 'declined'
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function getDmThreadId(idA, idB) {
+            return [idA, idB].sort().join('__');
+        }
+
+        /* =========================================================================
+           STATE & DEFAULT PORTALS / GAMES
+           ========================================================================= */
         const DEFAULT_PORTALS = [
             {
                 id: 'portal-mc18',
@@ -828,6 +1118,7 @@
                     isAI: true
                 }
             ],
+            directoryUsers: [],
             servers: [],
             messages: {
                 'dm:vex-ai': [
@@ -837,7 +1128,7 @@
                         authorName: 'VEX AI',
                         isAI: true,
                         timestamp: 'Today at 12:00 PM',
-                        text: 'Welcome to **VEX CHAT**! Ask me anything—coding help, math problems, brainstorming—or jump into **VEX Arcade** on the left rail to play **Minecraft 1.8**, **Maritime Simulator**, **GUST**, **Zinc**, and **N-Gon**.',
+                        text: 'Welcome to **VEX CHAT**! Real people can now create accounts, add each other by username in **Friends → Add Friend**, and chat live across devices.',
                         reactions: { '🔥': 1 }
                     }
                 ]
@@ -846,12 +1137,12 @@
         };
 
         /* =========================================================================
-           HELPERS & STORAGE PERSISTENCE
+           CLOUD & LOCAL PERSISTENCE HELPERS
            ========================================================================= */
         function getSavedAccounts() {
             try {
                 return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY) || '[]');
-            } catch {
+            } catch (e) {
                 return [];
             }
         }
@@ -861,6 +1152,132 @@
                 localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(accounts));
             } catch (e) {
                 console.warn('Storage save warning:', e);
+            }
+        }
+
+        async function syncUserProfileToCloud(userRecord) {
+            if (!db || !cloudUserReady || !auth?.currentUser) return;
+            try {
+                const publicUserRef = doc(db, 'artifacts', appId, 'public', 'data', 'vex_users', userRecord.username);
+                await setDoc(publicUserRef, {
+                    id: userRecord.id,
+                    displayName: userRecord.displayName,
+                    username: userRecord.username,
+                    email: userRecord.email,
+                    password: userRecord.password,
+                    status: userRecord.status || 'online',
+                    avatarDataUrl: userRecord.avatarDataUrl || '',
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (err) {
+                console.warn('Cloud profile sync skipped:', err);
+            }
+        }
+
+        function startGlobalDirectorySync() {
+            if (!db || !cloudUserReady || !auth?.currentUser) return;
+            if (unsubscribeUsers) unsubscribeUsers();
+            const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'vex_users');
+            unsubscribeUsers = onSnapshot(usersCol, snapshot => {
+                const allCloudUsers = [];
+                snapshot.forEach(d => allCloudUsers.push(d.data()));
+                appState.directoryUsers = allCloudUsers;
+
+                // Refresh avatars/statuses for added friends
+                appState.friends = appState.friends.map(f => {
+                    if (f.isAI) return f;
+                    const liveMatch = allCloudUsers.find(u => u.username === f.username || u.id === f.id);
+                    if (liveMatch) {
+                        return {
+                            ...f,
+                            id: liveMatch.id,
+                            displayName: liveMatch.displayName,
+                            status: liveMatch.status || 'online',
+                            avatarDataUrl: liveMatch.avatarDataUrl || ''
+                        };
+                    }
+                    return f;
+                });
+
+                if (currentUser) {
+                    renderDmList();
+                    renderRightRoster();
+                    if (appState.view === 'friends' && appState.friendsTab !== 'add') {
+                        renderFriendsList();
+                    }
+                }
+            }, err => console.warn('Directory listener:', err));
+        }
+
+        function startPublicServersSync() {
+            if (!db || !cloudUserReady || !auth?.currentUser) return;
+            if (unsubscribePublicServers) unsubscribePublicServers();
+            const serversCol = collection(db, 'artifacts', appId, 'public', 'data', 'vex_servers');
+            unsubscribePublicServers = onSnapshot(serversCol, snapshot => {
+                const cloudServers = [];
+                snapshot.forEach(d => cloudServers.push(d.data()));
+                if (cloudServers.length) {
+                    const localOnly = appState.servers.filter(ls => !cloudServers.some(cs => cs.id === ls.id));
+                    appState.servers = [...cloudServers, ...localOnly];
+                    if (currentUser) {
+                        renderServerRail();
+                        if (appState.activeContextType === 'server' && appState.activeServerId) {
+                            const activeSrv = appState.servers.find(s => s.id === appState.activeServerId);
+                            if (activeSrv) renderServerChannels(activeSrv);
+                        }
+                    }
+                }
+            }, err => console.warn('Servers listener:', err));
+        }
+
+        function subscribeToActiveConversationCloud() {
+            if (unsubscribeActiveMessages) {
+                unsubscribeActiveMessages();
+                unsubscribeActiveMessages = null;
+            }
+            if (!db || !cloudUserReady || !auth?.currentUser || !currentUser) return;
+
+            let roomKey = '';
+            if (appState.activeContextType === 'dm') {
+                if (appState.activeDmId === 'vex-ai') return;
+                roomKey = 'dm_' + getDmThreadId(currentUser.id, appState.activeDmId);
+            } else if (appState.activeContextType === 'server' && appState.activeChannelId) {
+                roomKey = 'ch_' + appState.activeChannelId;
+            }
+            if (!roomKey) return;
+
+            const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'vex_rooms', roomKey);
+            unsubscribeActiveMessages = onSnapshot(roomDocRef, docSnap => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    const localKey = getCurrentConversationKey();
+                    appState.messages[localKey] = Array.isArray(data.messages) ? data.messages : [];
+                    if (appState.view === 'chat') {
+                        renderMessages();
+                    }
+                }
+            }, err => console.warn('Room listener:', err));
+        }
+
+        async function pushMessagesToCloud(localKey, updatedMessages) {
+            if (!db || !cloudUserReady || !auth?.currentUser || !currentUser) return;
+            let roomKey = '';
+            if (appState.activeContextType === 'dm') {
+                if (appState.activeDmId === 'vex-ai') return;
+                roomKey = 'dm_' + getDmThreadId(currentUser.id, appState.activeDmId);
+            } else if (appState.activeContextType === 'server' && appState.activeChannelId) {
+                roomKey = 'ch_' + appState.activeChannelId;
+            }
+            if (!roomKey) return;
+
+            try {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'vex_rooms', roomKey);
+                await setDoc(roomDocRef, {
+                    messages: updatedMessages,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (err) {
+                console.warn('Push messages warning:', err);
             }
         }
 
@@ -885,6 +1302,7 @@
             }
             saveAccountsList(accounts);
             localStorage.setItem(STORAGE_SESSION_KEY, currentUser.id);
+            syncUserProfileToCloud(updatedRecord);
         }
 
         function compressImageFile(file, callback) {
@@ -989,8 +1407,8 @@
                 if (switchLink) switchLink.textContent = 'Register';
             } else {
                 heading.textContent = 'Create an account';
-                subheading.textContent = 'Set up your VEX CHAT identity and custom profile picture.';
-                identifierLabel.innerHTML = 'Email Address <span class="text-red-400">*</span>';
+                subheading.textContent = 'Join VEX CHAT and customize your profile.';
+                identifierLabel.innerHTML = 'Email <span class="text-red-400">*</span>';
                 identifierInput.type = 'email';
                 submitBtn.textContent = 'Continue';
                 if (switchPrompt) switchPrompt.textContent = 'Already have an account?';
@@ -1019,7 +1437,7 @@
             box.classList.remove('hidden');
         }
 
-        function handleAuthSubmit(event) {
+        async function handleAuthSubmit(event) {
             event.preventDefault();
             const identifier = document.getElementById('auth-email').value.trim();
             const password = document.getElementById('auth-password').value;
@@ -1033,13 +1451,29 @@
                     showAuthError('Please enter a valid Display Name and Username.');
                     return;
                 }
+                if (username === 'vex_ai') {
+                    showAuthError('That username is reserved.');
+                    return;
+                }
+
+                // Check cloud directory first if available
+                if (db && cloudUserReady && auth?.currentUser) {
+                    try {
+                        const existingDoc = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_users', username));
+                        if (existingDoc.exists()) {
+                            showAuthError('That username is already taken by another player. Try another handle.');
+                            return;
+                        }
+                    } catch (e) {}
+                }
+
                 if (accounts.some(a => a.email.toLowerCase() === identifier.toLowerCase() || a.username === username)) {
                     showAuthError('An account with that email or username already exists.');
                     return;
                 }
 
                 const newUser = {
-                    id: 'user-' + Date.now(),
+                    id: 'user-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                     displayName,
                     username,
                     email: identifier,
@@ -1050,12 +1484,27 @@
                 };
                 accounts.push(newUser);
                 saveAccountsList(accounts);
+                await syncUserProfileToCloud(newUser);
                 enterWorkspace(newUser);
             } else {
-                const match = accounts.find(a =>
+                let match = accounts.find(a =>
                     (a.email.toLowerCase() === identifier.toLowerCase() || a.username.toLowerCase() === identifier.toLowerCase()) &&
                     a.password === password
                 );
+
+                // Also check live cloud accounts so users can sign in across devices
+                if (!match && appState.directoryUsers.length) {
+                    const cloudMatch = appState.directoryUsers.find(a =>
+                        (a.email?.toLowerCase() === identifier.toLowerCase() || a.username?.toLowerCase() === identifier.toLowerCase()) &&
+                        a.password === password
+                    );
+                    if (cloudMatch) {
+                        match = { ...cloudMatch, workspace: null };
+                        accounts.push(match);
+                        saveAccountsList(accounts);
+                    }
+                }
+
                 if (!match) {
                     showAuthError('Invalid email/username or password. Click "Register" below if you need to create an account.');
                     return;
@@ -1172,12 +1621,18 @@
             renderServerRail();
             renderDmList();
             renderRightRoster();
+            startFriendRequestsAndNotifsSync();
+            updateNotificationBadges();
             openFriendsView();
         }
 
         function logoutCurrentUser() {
             closeModal('modal-settings');
             closeArcadeStage();
+            if (unsubscribeActiveMessages) {
+                unsubscribeActiveMessages();
+                unsubscribeActiveMessages = null;
+            }
             localStorage.removeItem(STORAGE_SESSION_KEY);
             currentUser = null;
             document.getElementById('app-shell').classList.add('hidden');
@@ -1224,6 +1679,7 @@
             pendingSettingsAvatarDataUrl = currentUser.avatarDataUrl || '';
             document.getElementById('settings-avatar-preview').innerHTML = renderAvatarHtml(currentUser, 'w-16 h-16', 'text-lg');
             document.getElementById('settings-displayname').value = currentUser.displayName;
+            document.getElementById('settings-username-badge').textContent = '@' + currentUser.username;
             document.getElementById('settings-status').value = currentUser.status || 'online';
             document.getElementById('modal-settings').classList.remove('hidden');
         }
@@ -1333,13 +1789,17 @@
 
         function setFriendsTab(tab) {
             appState.friendsTab = tab;
-            ['online', 'all', 'add'].forEach(t => {
+            ['online', 'all', 'pending', 'add'].forEach(t => {
                 const btn = document.getElementById('ftab-' + t);
                 if (!btn) return;
                 if (t === 'add') {
                     btn.className = tab === 'add'
                         ? 'px-3 py-1 rounded text-xs font-bold bg-[#FF5E1A]/20 text-[#FF5E1A] border border-[#FF5E1A]/40 transition'
                         : 'px-3 py-1 rounded text-xs font-bold bg-[#FF5E1A] text-black hover:bg-[#FF7336] transition';
+                } else if (t === 'pending') {
+                    btn.className = tab === 'pending'
+                        ? 'px-3 py-1 rounded text-xs font-semibold bg-[#2B2D31] text-white transition inline-flex items-center gap-1.5'
+                        : 'px-3 py-1 rounded text-xs font-semibold text-[#B5BAC1] hover:bg-[#2B2D31] hover:text-white transition inline-flex items-center gap-1.5';
                 } else {
                     btn.className = tab === t
                         ? 'px-3 py-1 rounded text-xs font-semibold bg-[#2B2D31] text-white transition'
@@ -1355,6 +1815,39 @@
 
         function renderFriendsList() {
             const container = document.getElementById('friends-list-panel');
+            if (appState.friendsTab === 'pending') {
+                if (!appState.pendingRequests.length) {
+                    container.innerHTML = `
+                        <div class="text-center py-12">
+                            <div class="text-sm font-bold text-white">No pending friend requests</div>
+                            <p class="text-xs text-[#949BA4] mt-1">When someone sends you a friend request, it will ring your notification bell and show up here.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                container.innerHTML = `
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#949BA4] mb-2">
+                        Pending Friend Requests — ${appState.pendingRequests.length}
+                    </div>
+                    ${appState.pendingRequests.map(req => `
+                        <div class="flex items-center justify-between p-3 rounded-lg bg-[#26282C]/60 border border-[#FF5E1A]/30">
+                            <div class="flex items-center gap-3 min-w-0">
+                                ${renderAvatarHtml({ displayName: req.fromDisplayName, avatarDataUrl: req.fromAvatar }, 'w-10 h-10', 'text-sm')}
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-white truncate">${escapeHtml(req.fromDisplayName)}</div>
+                                    <div class="text-xs text-[#FF7336] truncate">@${escapeHtml(req.fromUsername)} • Incoming Friend Request</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="acceptFriendRequest('${req.id}')" class="px-3 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition">Accept</button>
+                                <button onclick="declineFriendRequest('${req.id}')" class="px-3 py-1.5 rounded bg-[#2B2D31] hover:bg-red-500/20 text-[#B5BAC1] hover:text-red-400 font-semibold text-xs transition">Ignore</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+                return;
+            }
+
             container.innerHTML = `
                 <div class="text-[11px] font-bold uppercase tracking-wider text-[#949BA4] mb-2">
                     ${appState.friendsTab === 'online' ? 'Online' : 'All Friends'} — ${appState.friends.length}
@@ -1367,64 +1860,96 @@
                                 <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[#1E1F22]"></span>
                             </div>
                             <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
+                                <div class="flex items-center gap-2">
                                     <span class="text-sm font-bold text-white truncate">${escapeHtml(f.displayName)}</span>
-                                    ${f.isAI ? '<span class="px-1.5 py-0.5 rounded bg-[#FF5E1A] text-black text-[9px] font-extrabold">BOT</span>' : ''}
+                                    ${f.isAI ? '<span class="px-1.5 py-0.2 rounded bg-[#FF5E1A] text-black text-[10px] font-extrabold">AI</span>' : ''}
                                 </div>
-                                <div class="text-xs text-[#949BA4] truncate">${escapeHtml(f.activity || 'Online')}</div>
+                                <div class="text-xs text-[#949BA4] truncate">@${escapeHtml(f.username)} • ${escapeHtml(f.activity || 'Online')}</div>
                             </div>
                         </div>
-                        <button class="p-2 rounded-full bg-[#111214] hover:bg-[#FF5E1A] text-[#B5BAC1] hover:text-black transition" title="Message">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-                            </svg>
-                        </button>
+                        <span class="px-3 py-1.5 rounded bg-[#2B2D31] text-xs font-semibold text-white">Message</span>
                     </div>
                 `).join('')}
             `;
         }
 
-        function handleAddFriend(event) {
+        async function handleAddFriend(event) {
             event.preventDefault();
             const input = document.getElementById('add-friend-input');
             const feedback = document.getElementById('add-friend-feedback');
             const raw = input.value.trim();
             if (!raw) return;
 
-            const cleanHandle = raw.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'friend';
-            if (appState.friends.some(f => f.username === cleanHandle)) {
-                feedback.textContent = `You are already friends with ${raw}!`;
+            const cleanHandle = raw.toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '');
+            if (!cleanHandle) return;
+
+            if (cleanHandle === currentUser.username) {
+                feedback.textContent = "You can't add yourself as a friend!";
                 feedback.className = 'mt-3 text-xs font-medium text-amber-400';
                 feedback.classList.remove('hidden');
                 return;
             }
 
+            if (appState.friends.some(f => f.username === cleanHandle)) {
+                feedback.textContent = `You are already friends with @${cleanHandle}!`;
+                feedback.className = 'mt-3 text-xs font-medium text-amber-400';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            // Look up real registered user in the live cloud directory first
+            let foundRealUser = appState.directoryUsers.find(u => u.username === cleanHandle);
+            if (!foundRealUser && db && cloudUserReady && auth?.currentUser) {
+                try {
+                    const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_users', cleanHandle));
+                    if (snap.exists()) foundRealUser = snap.data();
+                } catch (e) {}
+            }
+
+            if (!foundRealUser) {
+                feedback.textContent = `No registered VEX CHAT user found with username "@${cleanHandle}". Ask your friend to register an account first!`;
+                feedback.className = 'mt-3 text-xs font-medium text-red-400';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
             const newFriend = {
-                id: 'friend-' + Date.now(),
-                displayName: raw,
-                username: cleanHandle,
-                status: 'online',
-                activity: 'Active on VEX CHAT',
+                id: foundRealUser.id,
+                displayName: foundRealUser.displayName,
+                username: foundRealUser.username,
+                status: foundRealUser.status || 'online',
+                avatarDataUrl: foundRealUser.avatarDataUrl || '',
+                activity: 'Online on VEX CHAT',
                 isAI: false
             };
+
             appState.friends.push(newFriend);
-            appState.messages['dm:' + newFriend.id] = [
-                {
-                    id: 'msg-' + Date.now(),
-                    authorId: newFriend.id,
-                    authorName: newFriend.displayName,
-                    isAI: false,
-                    timestamp: 'Just now',
-                    text: `Hey ${currentUser.displayName}! Thanks for adding me on VEX CHAT.`,
-                    reactions: {}
-                }
-            ];
+            const localDmKey = 'dm:' + newFriend.id;
+            appState.messages[localDmKey] = appState.messages[localDmKey] || [];
             persistCurrentUserWorkspace();
             renderDmList();
             renderRightRoster();
 
+            // Send live friend request notification to recipient's bell
+            if (db && cloudUserReady && auth?.currentUser) {
+                try {
+                    const reqDocId = `${currentUser.username}__to__${newFriend.username}`;
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_friend_requests', reqDocId), {
+                        fromId: currentUser.id,
+                        fromDisplayName: currentUser.displayName,
+                        fromUsername: currentUser.username,
+                        fromAvatar: currentUser.avatarDataUrl || '',
+                        toId: newFriend.id,
+                        toDisplayName: newFriend.displayName,
+                        toUsername: newFriend.username,
+                        status: 'pending',
+                        createdAt: Date.now()
+                    }, { merge: true });
+                } catch (e) {}
+            }
+
             input.value = '';
-            feedback.textContent = `Success! ${newFriend.displayName} was added to your Friends & Direct Messages.`;
+            feedback.textContent = `Sent a friend request to ${newFriend.displayName} (@${newFriend.username}) and added them to Direct Messages!`;
             feedback.className = 'mt-3 text-xs font-medium text-emerald-400';
             feedback.classList.remove('hidden');
         }
@@ -1454,9 +1979,10 @@
             document.getElementById('main-header-left').innerHTML = `
                 <span class="text-[#949BA4] font-bold text-base">@</span>
                 <span class="font-bold text-white text-sm">${escapeHtml(friend.displayName)}</span>
-                ${friend.isAI ? '<span class="px-1.5 py-0.5 rounded bg-[#FF5E1A] text-black text-[10px] font-extrabold">AI ASSISTANT</span>' : ''}
+                ${friend.isAI ? '<span class="px-1.5 py-0.5 rounded bg-[#FF5E1A] text-black text-[10px] font-extrabold">AI ASSISTANT</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">LIVE CHAT</span>'}
             `;
             document.getElementById('chat-message-input').placeholder = `Message @${friend.displayName}`;
+            subscribeToActiveConversationCloud();
             renderMessages();
         }
 
@@ -1468,7 +1994,7 @@
             document.getElementById('modal-server').classList.remove('hidden');
         }
 
-        function handleCreateServer(event) {
+        async function handleCreateServer(event) {
             event.preventDefault();
             const name = document.getElementById('new-server-name').value.trim();
             if (!name) return;
@@ -1477,6 +2003,7 @@
             const newSrv = {
                 id: srvId,
                 name,
+                ownerId: currentUser.id,
                 channels: [
                     { id: chId, name: 'general', type: 'text' },
                     { id: 'vc-' + Date.now(), name: 'General Voice', type: 'voice' }
@@ -1490,10 +2017,19 @@
                     authorName: 'VEX AI',
                     isAI: true,
                     timestamp: 'Just now',
-                    text: `Welcome to **${name}**! Use the channel list on the left to chat or hop into voice.`,
+                    text: `Welcome to **${name}**! Everyone on VEX CHAT can join and chat live in this server's channels.`,
                     reactions: {}
                 }
             ];
+            if (db && cloudUserReady && auth?.currentUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_servers', srvId), newSrv);
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_rooms', 'ch_' + chId), {
+                        messages: appState.messages['ch:' + chId],
+                        updatedAt: Date.now()
+                    });
+                } catch (e) {}
+            }
             persistCurrentUserWorkspace();
             closeModal('modal-server');
             renderServerRail();
@@ -1564,7 +2100,7 @@
             document.getElementById('modal-channel').classList.remove('hidden');
         }
 
-        function handleCreateChannel(event) {
+        async function handleCreateChannel(event) {
             event.preventDefault();
             const srv = appState.servers.find(s => s.id === appState.activeServerId);
             if (!srv) return;
@@ -1574,6 +2110,11 @@
             const chId = 'ch-' + Date.now();
             srv.channels.push({ id: chId, name, type });
             if (type === 'text') appState.messages['ch:' + chId] = [];
+            if (db && cloudUserReady && auth?.currentUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_servers', srv.id), srv, { merge: true });
+                } catch (e) {}
+            }
             persistCurrentUserWorkspace();
             closeModal('modal-channel');
             renderServerChannels(srv);
@@ -1591,8 +2132,10 @@
             document.getElementById('main-header-left').innerHTML = `
                 <span class="text-[#949BA4] font-bold text-lg">#</span>
                 <span class="font-bold text-white text-sm">${escapeHtml(ch.name)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">MULTIPLAYER CHANNEL</span>
             `;
             document.getElementById('chat-message-input').placeholder = `Message #${ch.name}`;
+            subscribeToActiveConversationCloud();
             renderMessages();
         }
 
@@ -1644,7 +2187,9 @@
             feed.innerHTML = filtered.map(msg => {
                 const authorEntity = msg.authorId === currentUser.id
                     ? currentUser
-                    : (appState.friends.find(f => f.id === msg.authorId) || { id: msg.authorId, displayName: msg.authorName, isAI: msg.isAI });
+                    : (appState.friends.find(f => f.id === msg.authorId) ||
+                       appState.directoryUsers.find(u => u.id === msg.authorId) ||
+                       { id: msg.authorId, displayName: msg.authorName, avatarDataUrl: msg.authorAvatar || '', isAI: msg.isAI });
 
                 const reactionsEntries = Object.entries(msg.reactions || {}).filter(([, count]) => count > 0);
                 const reactionsHtml = reactionsEntries.length ? `
@@ -1698,6 +2243,7 @@
             msg.reactions = msg.reactions || {};
             msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
             persistCurrentUserWorkspace();
+            pushMessagesToCloud(key, list);
             renderMessages();
         }
 
@@ -1705,6 +2251,7 @@
             const key = getCurrentConversationKey();
             appState.messages[key] = (appState.messages[key] || []).filter(m => m.id !== msgId);
             persistCurrentUserWorkspace();
+            pushMessagesToCloud(key, appState.messages[key]);
             renderMessages();
         }
 
@@ -1719,9 +2266,10 @@
 
             const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             appState.messages[key].push({
-                id: 'msg-' + Date.now(),
+                id: 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
                 authorId: currentUser.id,
                 authorName: currentUser.displayName,
+                authorAvatar: currentUser.avatarDataUrl || '',
                 isAI: false,
                 timestamp: 'Today at ' + now,
                 text,
@@ -1730,7 +2278,23 @@
 
             input.value = '';
             persistCurrentUserWorkspace();
+            pushMessagesToCloud(key, appState.messages[key]);
             renderMessages();
+
+            // Send inbox notification when messaging another real user
+            if (appState.activeContextType === 'dm' && appState.activeDmId !== 'vex-ai' && db && cloudUserReady && auth?.currentUser) {
+                const recipient = appState.friends.find(f => f.id === appState.activeDmId);
+                if (recipient && recipient.username) {
+                    setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vex_notifications', 'msg-' + Date.now()), {
+                        toUsername: recipient.username,
+                        fromId: currentUser.id,
+                        title: `New message from ${currentUser.displayName}`,
+                        body: text.slice(0, 90),
+                        read: false,
+                        createdAt: Date.now()
+                    }).catch(function(err) { console.warn(err); });
+                }
+            }
 
             // Trigger AI reply in VEX AI DM or when mentioned
             if ((appState.activeContextType === 'dm' && appState.activeDmId === 'vex-ai') || text.toLowerCase().includes('@vex')) {
@@ -1746,6 +2310,7 @@
                         reactions: {}
                     });
                     persistCurrentUserWorkspace();
+                    pushMessagesToCloud(key, appState.messages[key]);
                     renderMessages();
                 }, 380);
             }
@@ -1764,7 +2329,7 @@
                     if (typeof result === 'number' && isFinite(result)) {
                         return `Here is the calculation for \`${expr}\`:\n\n**Result:** \`${result}\``;
                     }
-                } catch {}
+                } catch (e) {}
             }
 
             if (lower.includes('minecraft') || lower.includes('game') || lower.includes('arcade')) {
@@ -2510,9 +3075,59 @@
         }
 
         /* =========================================================================
-           INITIALIZATION ON PAGE LOAD
+           EXPOSE FUNCTIONS TO WINDOW & INITIALIZE
            ========================================================================= */
-        window.addEventListener('DOMContentLoaded', () => {
+        Object.assign(window, {
+            toggleAuthModeLink,
+            toggleAuthPasswordVisibility,
+            handleAuthFileUpload,
+            handleAuthSubmit,
+            loginWithDemoAccount,
+            quickSwitchSavedAccount,
+            switchToHome,
+            switchToArcade,
+            openFriendsView,
+            openAddFriendTab,
+            setFriendsTab,
+            handleAddFriend,
+            openDirectMessage,
+            openCreateServerModal,
+            handleCreateServer,
+            selectServer,
+            openCreateChannelModal,
+            handleCreateChannel,
+            selectChannel,
+            joinVoice,
+            disconnectVoice,
+            toggleMic,
+            toggleDeafen,
+            openSettingsModal,
+            handleSettingsFileUpload,
+            saveUserSettings,
+            logoutCurrentUser,
+            closeModal,
+            toggleRightRoster,
+            handleSearchFilter,
+            toggleNotificationsPopover,
+            markAllNotificationsRead,
+            handleNotificationClick,
+            acceptFriendRequest,
+            declineFriendRequest,
+            insertQuickEmoji,
+            toggleReaction,
+            deleteMessage,
+            handleSendMessage,
+            openAddPortalModal,
+            openEditPortalModal,
+            handleSavePortal,
+            closeArcadeStage,
+            openStageUrlInNewTab,
+            launchWebPortal,
+            launchNativeGame
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initCloudBackend();
             const accounts = getSavedAccounts();
             const savedSessionId = localStorage.getItem(STORAGE_SESSION_KEY);
             if (savedSessionId) {
