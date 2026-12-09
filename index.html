@@ -536,6 +536,13 @@
                     <input id="settings-displayname" type="text" class="w-full px-3 py-2 rounded-lg bg-[#1E1F22] text-white border border-white/10">
                 </div>
                 <div>
+                    <label class="block text-[11px] font-bold uppercase text-[#B5BAC1] mb-1">Profile Picture (Upload New)</label>
+                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#2B2D31] hover:bg-[#383A40] text-xs font-semibold text-white cursor-pointer transition">
+                        <span>Choose Image</span>
+                        <input id="settings-avatar-file" type="file" accept="image/*" onchange="handleSettingsAvatarUpload(event)" class="hidden">
+                    </label>
+                </div>
+                <div>
                     <label class="block text-[11px] font-bold uppercase text-[#B5BAC1] mb-1">About Me / Bio</label>
                     <input id="settings-bio" type="text" placeholder="Playing Minecraft 1.8 on VEX CHAT" class="w-full px-3 py-2 rounded-lg bg-[#1E1F22] text-white border border-white/10">
                 </div>
@@ -615,6 +622,14 @@
 
     <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
     <script>
+        // ==================== OPTIONAL BAKED-IN SUPABASE CONFIG (FOR GITHUB PAGES) ====================
+        // Paste your Supabase Project URL and Anon Key below once if you want every visitor on GitHub Pages
+        // to connect automatically without typing keys! Leave blank to configure via User Settings UI.
+        const DEFAULT_SUPABASE_CONFIG = {
+            url: 'https://mkgzdemusdxkaobpdfit.supabase.co',
+            anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rZ3pkZW11c2R4a2FvYnBkZml0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzY3MjksImV4cCI6MjExMjQxMjcyOX0.x3GUBC-SFTuWOJgbt0C35oLpIspzg99lNOgNI6J6pcw'
+        };
+
         // ==================== STORAGE KEYS & APP STATE ====================
         const STORAGE_USERS_KEY = 'vex_chat_users_v3';
         const STORAGE_SESSION_KEY = 'vex_chat_session_v3';
@@ -625,6 +640,7 @@
 
         let isRegisterMode = false;
         let uploadedAvatarDataUrl = '';
+        let pendingSettingsAvatarDataUrl = '';
         let supabaseClient = null;
         let sbInboxChannel = null;
         let sbChatChannel = null;
@@ -740,18 +756,28 @@
 
         async function initCloudSync() {
             try {
-                const cfg = readJson(STORAGE_SUPABASE_CFG_KEY, null);
+                const savedCfg = readJson(STORAGE_SUPABASE_CFG_KEY, null);
+                const cfg = (savedCfg && savedCfg.url && savedCfg.anonKey)
+                    ? savedCfg
+                    : (DEFAULT_SUPABASE_CONFIG.url && DEFAULT_SUPABASE_CONFIG.anonKey ? DEFAULT_SUPABASE_CONFIG : null);
+
                 if (!cfg || !cfg.url || !cfg.anonKey) {
                     updateCloudStatusUi(false, 'Browser Sync Ready (Add Supabase Key in Settings for Cross-Device)');
                     return false;
                 }
 
-                const sbMod = await import('https://esm.sh/@supabase/supabase-js@2');
-                supabaseClient = sbMod.createClient(cfg.url, cfg.anonKey);
+                // Normalize root Supabase URL (strip trailing /rest/v1 or slash if present)
+                const cleanUrl = cfg.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+                const cleanKey = cfg.anonKey.trim();
 
-                // Quick connectivity test against vex_messages
+                // Persist active config permanently so you never have to enter it again
+                writeJson(STORAGE_SUPABASE_CFG_KEY, { url: cleanUrl, anonKey: cleanKey });
+
+                const sbMod = await import('https://esm.sh/@supabase/supabase-js@2');
+                supabaseClient = sbMod.createClient(cleanUrl, cleanKey);
+
                 const { error } = await supabaseClient.from('vex_messages').select('id').limit(1);
-                if (error && error.code === '42P01') {
+                if (error) {
                     // Table not created yet—still connected to Supabase!
                     updateCloudStatusUi(true, 'Supabase Connected (Run SQL Setup)');
                     showToast('Supabase Connected!', 'Run the 2-table SQL snippet in Supabase SQL Editor to enable chat & bell sync.', '#F59E0B');
@@ -903,7 +929,44 @@
         }
 
         async function syncUserProfileToCloud(userObj) {
-            // Profiles are carried inside messages and friend requests so no extra table is required
+            if (!supabaseClient || !userObj) return;
+            try {
+                // Broadcast a profile_update event to all connected friends so their friend list & roster update live
+                const friends = userObj.friends || [];
+                for (const f of friends) {
+                    const pid = `prof_${userObj.username}_to_${f.username}_${Date.now()}`;
+                    await supabaseClient.from('vex_inbox').upsert({
+                        id: pid,
+                        to_username: f.username,
+                        type: 'profile_update',
+                        title: userObj.bio || 'VEX CHAT Member',
+                        text: userObj.bio || 'VEX CHAT Member',
+                        from_username: userObj.username,
+                        from_display_name: userObj.displayName,
+                        from_avatar: userObj.avatar,
+                        status: 'unread',
+                        created_at: Date.now()
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function applyFriendProfileUpdate(fromUsername, displayName, avatar, bio) {
+            if (!appState.currentUser || !fromUsername) return;
+            let changed = false;
+            (appState.currentUser.friends || []).forEach(f => {
+                if (f.username === fromUsername) {
+                    if (displayName && f.displayName !== displayName) { f.displayName = displayName; changed = true; }
+                    if (avatar && f.avatar !== avatar) { f.avatar = avatar; changed = true; }
+                    if (bio && f.bio !== bio) { f.bio = bio; changed = true; }
+                }
+            });
+            if (changed) {
+                persistCurrentUser();
+                renderFriendsSidebarList();
+                renderFriendsMainList();
+                renderRightRoster();
+            }
         }
 
         function completeLogin(userObj) {
@@ -1040,6 +1103,11 @@
             const notes = [];
 
             items.forEach(item => {
+                if (item.type === 'profile_update') {
+                    applyFriendProfileUpdate(item.fromUsername, item.fromDisplayName, item.fromAvatar, item.text);
+                    if (item.status !== 'handled') markInboxItemHandled(item.docId);
+                    return;
+                }
                 if (item.status === 'handled') return;
                 if (item.type === 'friend_request') {
                     // Skip if already friends
@@ -1746,6 +1814,10 @@
         }
 
         function mapSbMsgRow(row) {
+            // Also keep friend profile displayName & avatar fresh from incoming chat messages
+            if (row.sender_username && appState.currentUser && row.sender_username !== appState.currentUser.username) {
+                applyFriendProfileUpdate(row.sender_username, row.sender_display, row.sender_avatar, null);
+            }
             return {
                 id: row.id,
                 senderUsername: row.sender_username,
@@ -1929,14 +2001,26 @@
         }
 
         // ==================== USER SETTINGS & MODALS ====================
+        function handleSettingsAvatarUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                pendingSettingsAvatarDataUrl = reader.result;
+                showToast('Photo Ready', 'Click Save Changes to update your profile picture!');
+            };
+            reader.readAsDataURL(file);
+        }
+
         function openUserSettingsModal() {
             if (!appState.currentUser) return;
+            pendingSettingsAvatarDataUrl = '';
             document.getElementById('settings-displayname').value = appState.currentUser.displayName;
             document.getElementById('settings-bio').value = appState.currentUser.bio || '';
             document.getElementById('settings-sound-toggle').checked = appState.soundEnabled;
             const savedCfg = readJson(STORAGE_SUPABASE_CFG_KEY, null);
-            document.getElementById('settings-sb-url').value = savedCfg?.url || '';
-            document.getElementById('settings-sb-key').value = savedCfg?.anonKey || '';
+            document.getElementById('settings-sb-url').value = savedCfg?.url || DEFAULT_SUPABASE_CONFIG.url || '';
+            document.getElementById('settings-sb-key').value = savedCfg?.anonKey || DEFAULT_SUPABASE_CONFIG.anonKey || '';
             updateCloudStatusUi(Boolean(supabaseClient), supabaseClient ? 'Supabase Live Multi-User Connected' : 'Local Mode');
             document.getElementById('settings-modal').classList.remove('hidden');
         }
@@ -1949,13 +2033,18 @@
 
             if (newDisp) appState.currentUser.displayName = newDisp;
             appState.currentUser.bio = newBio;
+            if (pendingSettingsAvatarDataUrl) {
+                appState.currentUser.avatar = pendingSettingsAvatarDataUrl;
+                pendingSettingsAvatarDataUrl = '';
+            }
             persistCurrentUser();
             syncUserProfileToCloud(appState.currentUser);
 
+            document.getElementById('dock-user-avatar').src = appState.currentUser.avatar;
             document.getElementById('dock-user-display').textContent = appState.currentUser.displayName;
             renderRightRoster();
             closeModal('settings-modal');
-            showToast('Settings Saved', 'Your VEX profile has been updated.');
+            showToast('Settings Saved', 'Your VEX profile has been updated & synced!');
         }
 
         function closeModal(id) {
@@ -2153,10 +2242,10 @@
         }
 
         if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bootVexChat);
-    } else {
-        bootVexChat();
-    }
+            document.addEventListener('DOMContentLoaded', bootVexChat);
+        } else {
+            bootVexChat();
+        }
     </script>
 </body>
 </html>
