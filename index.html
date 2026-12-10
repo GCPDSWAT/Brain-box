@@ -92,6 +92,18 @@
             opacity: 1;
             pointer-events: auto;
         }
+        @keyframes bellRing {
+            0%, 100% { transform: rotate(0deg); }
+            15% { transform: rotate(18deg); }
+            30% { transform: rotate(-16deg); }
+            45% { transform: rotate(12deg); }
+            60% { transform: rotate(-10deg); }
+            75% { transform: rotate(6deg); }
+        }
+        .bell-ringing {
+            animation: bellRing 0.65s ease-in-out;
+            color: #FF5500 !important;
+        }
     </style>
 </head>
 <body class="h-screen w-screen overflow-hidden bg-[#0E0F13] text-[#F2F3F5]">
@@ -126,14 +138,11 @@
                 </radialGradient>
             </defs>
             <rect width="1920" height="1080" fill="url(#vexSpaceGrad)"/>
-            <!-- Sweeping Cosmic Waves -->
             <path d="M-100,820 C350,620 750,980 1280,740 C1620,585 1820,690 2020,610 L2020,1150 L-100,1150 Z" fill="url(#vexRibbon1)"/>
             <path d="M-100,260 C420,440 880,90 1440,320 C1720,435 1880,290 2020,240 L2020,-80 L-100,-80 Z" fill="url(#vexRibbon2)"/>
-            <!-- Glowing Orbs -->
             <circle cx="290" cy="240" r="190" fill="url(#orbGlow)"/>
             <circle cx="1630" cy="790" r="240" fill="url(#orbGlow)"/>
             <circle cx="1510" cy="210" r="90" fill="url(#orbGlow)"/>
-            <!-- Subtle Geometric V Watermarks -->
             <g opacity="0.12" stroke="#FF5500" stroke-width="3" fill="none">
                 <polygon points="210,720 265,830 320,720 295,720 265,782 235,720"/>
                 <polygon points="1640,290 1710,430 1780,290 1748,290 1710,368 1672,290"/>
@@ -148,10 +157,8 @@
 
         <!-- Discord-Style Login / Register Card -->
         <div class="relative z-10 w-full max-w-[780px] bg-[#313338]/95 backdrop-blur-xl rounded-xl shadow-2xl border border-white/10 p-6 sm:p-8 flex flex-col md:flex-row gap-8">
-            <!-- Left Column: Form -->
             <div class="flex-1">
                 <div class="flex items-center gap-3 mb-4">
-                    <!-- Custom Double-V Orange Logo -->
                     <div class="w-11 h-11 rounded-xl bg-[#1E1F22] border border-[#FF5500]/40 flex items-center justify-center shadow-lg vex-logo-glow">
                         <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
                             <path d="M10 14L32 52L54 14H43L32 34L21 14H10Z" fill="#FF5500"/>
@@ -221,17 +228,14 @@
                     <button type="button" onclick="quickDemoLogin()" class="text-emerald-400 hover:underline font-semibold">Instant Demo Login →</button>
                 </div>
 
-                <!-- Saved Local Accounts -->
                 <div id="saved-accounts-box" class="hidden mt-5 pt-4 border-t border-white/10">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-[#949BA4] mb-2">Quick Switch (Saved on Device)</p>
                     <div id="saved-accounts-list" class="flex flex-wrap gap-2"></div>
                 </div>
             </div>
 
-            <!-- Right Column: QR / Quick Join Panel -->
             <div class="hidden md:flex w-[240px] flex-col items-center justify-center text-center border-l border-white/10 pl-7">
                 <div class="w-44 h-44 rounded-2xl bg-white p-3 shadow-xl flex items-center justify-center relative mb-5">
-                    <!-- Stylized VEX QR Pattern -->
                     <svg viewBox="0 0 100 100" class="w-full h-full">
                         <rect x="4" y="4" width="26" height="26" rx="4" fill="none" stroke="#111" stroke-width="6"/>
                         <rect x="11" y="11" width="12" height="12" rx="2" fill="#111"/>
@@ -255,11 +259,13 @@
     </div>
 
     <!-- ==================== MAIN DISCORD-STYLE WORKSPACE ==================== -->
-    <div id="app-shell" class="hidden h-screen w-screen flex overflow-hidden">
+    <div id="app-shell" class="hidden h-screen w-screen flex overflow-hidden relative">
+
+        <!-- Mobile Drawer Backdrop -->
+        <div id="mobile-drawer-backdrop" onclick="closeMobileSidebar()" class="hidden fixed inset-0 bg-black/60 z-30 sm:hidden"></div>
 
         <!-- 1. LEFTMOST SERVER RAIL (72px) -->
-        <nav class="w-[72px] bg-[#1E1F22] flex flex-col items-center py-3 gap-2 shrink-0 z-20 border-r border-black/30">
-            <!-- Home / Direct Messages Button -->
+        <nav class="w-[68px] sm:w-[72px] bg-[#1E1F22] flex flex-col items-center py-3 gap-2 shrink-0 z-20 border-r border-black/30">
             <div class="relative flex items-center justify-center w-full">
                 <div id="home-pill-indicator" class="server-indicator h-10 opacity-100"></div>
                 <button onclick="selectHomeView()" title="Direct Messages & Friends" id="home-nav-btn" class="server-pill active w-12 h-12 bg-[#FF5500] flex items-center justify-center shadow-lg cursor-pointer relative">
@@ -272,13 +278,9 @@
             </div>
 
             <div class="w-8 h-[2px] bg-[#35363C] rounded-full my-0.5"></div>
-
-            <!-- Dynamic Servers List -->
             <div id="server-rail-list" class="flex-1 w-full flex flex-col items-center gap-2 overflow-y-auto py-1"></div>
-
             <div class="w-8 h-[2px] bg-[#35363C] rounded-full my-0.5"></div>
 
-            <!-- VEX Arcade Quick Launch -->
             <button onclick="openArcadeView()" title="VEX Arcade & Minecraft 1.8" class="server-pill w-12 h-12 bg-[#2B2D31] hover:bg-[#FF5500] text-[#FF5500] hover:text-white flex items-center justify-center transition cursor-pointer">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <rect x="2" y="6" width="20" height="12" rx="4"/>
@@ -286,7 +288,6 @@
                 </svg>
             </button>
 
-            <!-- Create Server (+) -->
             <button onclick="openCreateServerModal()" title="Create a Shared Server" class="server-pill w-12 h-12 bg-[#2B2D31] hover:bg-emerald-600 text-emerald-400 hover:text-white flex items-center justify-center transition cursor-pointer">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path d="M12 5v14M5 12h14"/>
@@ -294,18 +295,16 @@
             </button>
         </nav>
 
-        <!-- 2. SECONDARY SIDEBAR (240px) -->
-        <aside id="secondary-sidebar" class="hidden sm:flex w-[240px] bg-[#2B2D31] flex-col shrink-0 border-r border-black/20">
-            <!-- Top Sidebar Header -->
+        <!-- 2. SECONDARY SIDEBAR (240px, responsive drawer on mobile) -->
+        <aside id="secondary-sidebar" class="hidden sm:flex fixed sm:static inset-y-0 left-[68px] sm:left-0 z-40 sm:z-10 w-[240px] bg-[#2B2D31] flex-col shrink-0 border-r border-black/20 shadow-2xl sm:shadow-none">
             <div id="sidebar-header" class="h-12 px-4 flex items-center justify-between border-b border-black/25 shadow-sm shrink-0">
-                <button onclick="openFriendsView('all')" class="w-full text-left px-2.5 py-1.5 rounded bg-[#1E1F22] text-xs text-[#949BA4] hover:text-white transition truncate">
+                <button onclick="openFriendsView('all'); closeMobileSidebar();" class="w-full text-left px-2.5 py-1.5 rounded bg-[#1E1F22] text-xs text-[#949BA4] hover:text-white transition truncate">
                     Find or start a conversation
                 </button>
             </div>
 
-            <!-- Home Navigation Items -->
             <div id="home-sidebar-content" class="flex-1 overflow-y-auto px-2 py-3 space-y-1">
-                <button onclick="openFriendsView('online')" id="nav-friends-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#35373C] text-white font-semibold text-sm transition cursor-pointer">
+                <button onclick="openFriendsView('online'); closeMobileSidebar();" id="nav-friends-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#35373C] text-white font-semibold text-sm transition cursor-pointer">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 text-[#B5BAC1]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                         Friends
@@ -313,7 +312,7 @@
                     <span id="sidebar-pending-pill" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-[#FF5500] text-white">0</span>
                 </button>
 
-                <button onclick="openArcadeView()" id="nav-arcade-btn" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#949BA4] hover:bg-[#35373C] hover:text-white font-semibold text-sm transition cursor-pointer">
+                <button onclick="openArcadeView(); closeMobileSidebar();" id="nav-arcade-btn" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#949BA4] hover:bg-[#35373C] hover:text-white font-semibold text-sm transition cursor-pointer">
                     <svg class="w-5 h-5 text-[#FF5500]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
                     VEX Arcade
                     <span class="ml-auto text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[#FF5500]/20 text-[#FF6E26]">MC 1.8</span>
@@ -321,11 +320,10 @@
 
                 <div class="pt-4 pb-1 px-2 flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-[#949BA4]">Direct Messages</span>
-                    <button onclick="openFriendsView('add')" title="Add Friend / Start DM" class="text-[#949BA4] hover:text-white text-base leading-none font-bold">+</button>
+                    <button onclick="openFriendsView('add'); closeMobileSidebar();" title="Add Friend / Start DM" class="text-[#949BA4] hover:text-white text-base leading-none font-bold">+</button>
                 </div>
 
-                <!-- VEX AI Pinned DM -->
-                <button onclick="openDmChat('vex_ai')" id="dm-item-vex_ai" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#B5BAC1] hover:bg-[#35373C] hover:text-white transition cursor-pointer group">
+                <button onclick="openDmChat('vex_ai'); closeMobileSidebar();" id="dm-item-vex_ai" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#B5BAC1] hover:bg-[#35373C] hover:text-white transition cursor-pointer group">
                     <div class="relative shrink-0">
                         <div class="w-8 h-8 rounded-full bg-[#1E1F22] border border-[#FF5500] flex items-center justify-center">
                             <svg width="18" height="18" viewBox="0 0 64 64" fill="none">
@@ -344,14 +342,11 @@
                     </div>
                 </button>
 
-                <!-- Dynamic Friend DMs -->
                 <div id="dm-friends-list" class="space-y-0.5"></div>
             </div>
 
-            <!-- Server Channels Sidebar Content (Hidden when on Home) -->
             <div id="server-sidebar-content" class="hidden flex-1 overflow-y-auto px-2 py-3 space-y-1"></div>
 
-            <!-- Bottom User Profile Dock -->
             <div class="h-[54px] bg-[#232428] px-2.5 flex items-center justify-between gap-2 shrink-0 border-t border-black/20">
                 <div onclick="openUserSettingsModal()" class="flex items-center gap-2 min-w-0 flex-1 p-1 rounded-lg hover:bg-[#35373C] cursor-pointer transition">
                     <div class="relative shrink-0">
@@ -372,20 +367,24 @@
         <!-- 3. CENTER CONTENT STAGE -->
         <main class="flex-1 bg-[#313338] flex flex-col min-w-0 relative">
 
-            <!-- TOP HEADER BAR WITH NOTIFICATION BELL -->
-            <header class="h-12 px-4 flex items-center justify-between border-b border-black/25 shadow-sm shrink-0 bg-[#313338] z-20">
-                <div id="top-header-left" class="flex items-center gap-3 min-w-0 overflow-x-auto">
-                    <span class="font-bold text-white text-sm flex items-center gap-2 shrink-0">
-                        <svg class="w-5 h-5 text-[#949BA4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                        Friends
-                    </span>
+            <!-- TOP HEADER BAR WITH MOBILE MENU & NOTIFICATION BELL -->
+            <header class="h-12 px-3 sm:px-4 flex items-center justify-between border-b border-black/25 shadow-sm shrink-0 bg-[#313338] z-20">
+                <div class="flex items-center gap-2 min-w-0 overflow-x-auto">
+                    <button type="button" onclick="toggleMobileSidebar()" title="Open Sidebar Menu" class="sm:hidden p-1.5 rounded-lg text-[#B5BAC1] hover:text-white hover:bg-[#383A40] cursor-pointer shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <div id="top-header-left" class="flex items-center gap-3 min-w-0 overflow-x-auto">
+                        <span class="font-bold text-white text-sm flex items-center gap-2 shrink-0">
+                            <svg class="w-5 h-5 text-[#949BA4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                            Friends
+                        </span>
+                    </div>
                 </div>
 
                 <!-- Right Header Controls: Notification Bell & Roster Toggle -->
                 <div class="flex items-center gap-2 shrink-0 relative">
-                    <!-- NOTIFICATION BELL BUTTON -->
                     <div class="relative">
-                        <button id="notif-bell-btn" onclick="toggleNotificationPopover()" title="Notifications & Friend Requests" class="relative p-2 rounded-lg text-[#B5BAC1] hover:text-white hover:bg-[#383A40] transition cursor-pointer">
+                        <button id="notif-bell-btn" type="button" onclick="toggleNotificationPopover(event)" title="Notifications & Friend Requests" class="relative p-2 rounded-lg text-[#B5BAC1] hover:text-white hover:bg-[#383A40] transition cursor-pointer">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
                                 <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -394,16 +393,16 @@
                         </button>
 
                         <!-- INBOX / NOTIFICATION POPOVER -->
-                        <div id="notif-popover" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#232428] border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50">
+                        <div id="notif-popover" class="hidden fixed sm:absolute right-3 sm:right-0 top-14 sm:top-auto sm:mt-2 w-80 sm:w-96 bg-[#232428] border border-white/15 rounded-xl shadow-2xl overflow-hidden z-[90]">
                             <div class="px-4 py-3 bg-[#1E1F22] border-b border-white/10 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <span class="font-bold text-sm text-white">Inbox</span>
                                     <span id="popover-count-pill" class="px-2 py-0.5 rounded-full bg-[#FF5500]/20 text-[#FF6E26] text-[11px] font-bold">0 New</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button onclick="triggerBellSelfTest()" class="text-[11px] font-semibold text-emerald-400 hover:underline">Test Bell</button>
+                                    <button type="button" onclick="triggerBellSelfTest()" class="text-[11px] font-semibold text-emerald-400 hover:underline cursor-pointer">Test Bell</button>
                                     <span class="text-white/20">•</span>
-                                    <button onclick="markAllNotificationsRead()" class="text-[11px] font-semibold text-[#949BA4] hover:text-white">Clear</button>
+                                    <button type="button" onclick="markAllNotificationsRead()" class="text-[11px] font-semibold text-[#949BA4] hover:text-white cursor-pointer">Clear</button>
                                 </div>
                             </div>
                             <div id="notif-popover-list" class="max-h-80 overflow-y-auto divide-y divide-white/5">
@@ -412,8 +411,7 @@
                         </div>
                     </div>
 
-                    <!-- Toggle Right Roster Button -->
-                    <button onclick="toggleRightRoster()" title="Toggle Member Roster" class="hidden lg:flex p-2 rounded-lg text-[#B5BAC1] hover:text-white hover:bg-[#383A40] transition cursor-pointer">
+                    <button type="button" onclick="toggleRightRoster()" title="Toggle Member Roster" class="hidden lg:flex p-2 rounded-lg text-[#B5BAC1] hover:text-white hover:bg-[#383A40] transition cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </button>
                 </div>
@@ -421,7 +419,6 @@
 
             <!-- VIEW A: FRIENDS MANAGEMENT VIEW -->
             <section id="view-friends" class="flex-1 flex flex-col overflow-hidden">
-                <!-- Sub-navigation Tabs -->
                 <div class="px-4 py-2.5 border-b border-black/20 flex flex-wrap items-center gap-2 bg-[#313338]">
                     <button onclick="switchFriendsTab('online')" id="tab-btn-online" class="px-3 py-1 rounded-md text-xs font-semibold bg-[#3F4248] text-white cursor-pointer">Online</button>
                     <button onclick="switchFriendsTab('all')" id="tab-btn-all" class="px-3 py-1 rounded-md text-xs font-semibold text-[#B5BAC1] hover:bg-[#383A40] hover:text-white cursor-pointer">All Friends</button>
@@ -432,7 +429,6 @@
                     <button onclick="switchFriendsTab('add')" id="tab-btn-add" class="px-3 py-1 rounded-md text-xs font-bold bg-[#FF5500] text-white hover:bg-[#FF6E26] cursor-pointer">Add Friend</button>
                 </div>
 
-                <!-- Add Friend Form Panel -->
                 <div id="friends-add-panel" class="hidden p-5 border-b border-white/5 bg-[#2B2D31]/40">
                     <h2 class="text-sm font-extrabold uppercase tracking-wide text-white mb-1">Add Friend by Username</h2>
                     <p class="text-xs text-[#B5BAC1] mb-3">You can add friends with their VEX CHAT username (e.g., <span class="text-white font-mono">landon</span>). They will receive a live alert on their notification bell!</p>
@@ -445,24 +441,19 @@
                     <div id="add-friend-feedback" class="mt-2.5 text-xs hidden"></div>
                 </div>
 
-                <!-- Friends / Pending List Container -->
                 <div id="friends-list-container" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
             </section>
 
             <!-- VIEW B: ACTIVE CHAT (DM OR SERVER CHANNEL) -->
             <section id="view-chat" class="hidden flex-1 flex flex-col overflow-hidden">
-                <!-- Messages Stream -->
                 <div id="chat-messages-stream" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 selectable-text"></div>
 
-                <!-- Reply Banner (When replying to a message) -->
                 <div id="reply-preview-bar" class="hidden mx-4 px-3 py-1.5 rounded-t-lg bg-[#2B2D31] border-t border-x border-white/10 flex items-center justify-between text-xs text-[#B5BAC1]">
                     <span>Replying to <strong id="reply-target-user" class="text-white">@user</strong></span>
                     <button onclick="cancelReply()" class="text-[#949BA4] hover:text-white font-bold">✕</button>
                 </div>
 
-                <!-- Message Input Dock -->
                 <div class="px-4 pb-4 pt-1 shrink-0 relative">
-                    <!-- Quick Emoji Picker Popover -->
                     <div id="emoji-picker-popover" class="hidden absolute bottom-16 right-6 bg-[#232428] border border-white/10 rounded-xl p-2.5 shadow-2xl grid grid-cols-6 gap-1.5 z-30">
                         <button type="button" onclick="insertEmoji('🔥')" class="p-1.5 hover:bg-[#383A40] rounded text-lg">🔥</button>
                         <button type="button" onclick="insertEmoji('😂')" class="p-1.5 hover:bg-[#383A40] rounded text-lg">😂</button>
@@ -488,7 +479,6 @@
 
             <!-- VIEW C: VEX ARCADE & MINECRAFT 1.8 HUB -->
             <section id="view-arcade" class="hidden flex-1 flex flex-col overflow-hidden bg-[#1E1F22]">
-                <!-- Arcade Header / Selector -->
                 <div class="p-3 bg-[#2B2D31] border-b border-black/30 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-[#FF5500] mr-1">VEX Arcade:</span>
@@ -500,7 +490,6 @@
                     <button onclick="toggleArcadeFullscreen()" class="px-2.5 py-1.5 rounded-lg bg-[#1E1F22] hover:bg-black text-xs font-semibold text-[#B5BAC1] hover:text-white cursor-pointer">⛶ Fullscreen</button>
                 </div>
 
-                <!-- Arcade Stage -->
                 <div id="arcade-stage" class="flex-1 relative flex items-center justify-center bg-[#0E0F13] overflow-hidden">
                     <div id="arcade-welcome" class="text-center max-w-md p-6">
                         <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#FF5500]/15 border border-[#FF5500]/40 flex items-center justify-center text-3xl">🎮</div>
@@ -525,7 +514,7 @@
 
     <!-- User Settings Modal -->
     <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#313338] border border-white/10 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+        <div class="bg-[#313338] border border-white/10 rounded-2xl w-full max-w-md p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-lg font-bold text-white">User Settings</h2>
                 <button onclick="closeModal('settings-modal')" class="text-[#949BA4] hover:text-white font-bold">✕</button>
@@ -558,23 +547,23 @@
                     <button type="button" onclick="closeModal('settings-modal'); triggerBellSelfTest();" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Run Test</button>
                 </div>
 
-                <!-- Free Supabase Cloud Database Connector (For GitHub Pages & Cross-Device Live Chat) -->
+                <!-- Supabase Cloud Database Connector -->
                 <div class="p-3.5 rounded-xl bg-[#1E1F22] border border-[#FF5500]/30 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <span id="settings-cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span id="settings-cloud-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
                             <span class="text-xs font-extrabold text-white">Supabase Live Cloud (Cross-Device)</span>
                         </div>
-                        <span id="settings-cloud-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/10 text-[#B5BAC1]">Local Mode</span>
+                        <span id="settings-cloud-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Supabase Connected</span>
                     </div>
                     <p class="text-[11px] text-[#949BA4] leading-relaxed">
-                        Connect your free <span class="text-emerald-400 font-semibold">Supabase</span> project to sync live messages &amp; bell alerts across devices and GitHub Pages:
+                        Your <span class="text-emerald-400 font-semibold">Supabase</span> project is connected to sync live messages &amp; bell alerts across devices:
                     </p>
                     <input id="settings-sb-url" type="text" placeholder="Project URL (e.g. https://xyzcompany.supabase.co)" class="w-full px-2.5 py-2 rounded-lg bg-[#2B2D31] text-[11px] font-mono text-white border border-white/10 focus:outline-none focus:border-[#FF5500]">
                     <input id="settings-sb-key" type="text" placeholder="Anon Public Key (eyJhbGciOiJIUzI1NiIs...)" class="w-full px-2.5 py-2 rounded-lg bg-[#2B2D31] text-[11px] font-mono text-white border border-white/10 focus:outline-none focus:border-[#FF5500]">
                     <div class="flex items-center justify-between gap-2 pt-0.5">
                         <button type="button" onclick="disconnectSupabase()" class="px-2.5 py-1.5 rounded-lg bg-[#2B2D31] hover:bg-red-500/20 text-[#949BA4] hover:text-red-400 text-[11px] font-semibold cursor-pointer">Disconnect</button>
-                        <button type="button" onclick="connectSupabaseConfig()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Connect Supabase</button>
+                        <button type="button" onclick="connectSupabaseConfig()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Reconnect Supabase</button>
                     </div>
                 </div>
             </div>
@@ -606,7 +595,7 @@
         </div>
     </div>
 
-    <!-- User Profile Card Modal (Includes Remove / Delete Person) -->
+    <!-- User Profile Card Modal -->
     <div id="profile-card-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('profile-card-modal')">
         <div class="bg-[#232428] border border-white/10 rounded-2xl w-full max-w-xs overflow-hidden shadow-2xl">
             <div class="h-16 bg-gradient-to-r from-[#FF5500] to-[#9E2A00]"></div>
@@ -622,9 +611,7 @@
 
     <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
     <script>
-        // ==================== OPTIONAL BAKED-IN SUPABASE CONFIG (FOR GITHUB PAGES) ====================
-        // Paste your Supabase Project URL and Anon Key below once if you want every visitor on GitHub Pages
-        // to connect automatically without typing keys! Leave blank to configure via User Settings UI.
+        // ==================== BAKED-IN SUPABASE CONFIG ====================
         const DEFAULT_SUPABASE_CONFIG = {
             url: 'https://mkgzdemusdxkaobpdfit.supabase.co',
             anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rZ3pkZW11c2R4a2FvYnBkZml0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzY3MjksImV4cCI6MjExMjQxMjcyOX0.x3GUBC-SFTuWOJgbt0C35oLpIspzg99lNOgNI6J6pcw'
@@ -644,38 +631,49 @@
         let supabaseClient = null;
         let sbInboxChannel = null;
         let sbChatChannel = null;
+        let sbPollInterval = null;
         let voxelAnimId = null;
         let snakeIntervalId = null;
 
         const appState = {
             currentUser: null,
-            activeView: 'friends', // 'friends' | 'chat' | 'arcade'
-            friendsTab: 'online',  // 'online' | 'all' | 'pending' | 'add'
-            activeChatType: 'dm',  // 'dm' | 'channel'
-            activeDmTarget: 'vex_ai',
+            activeView: 'friends',
+            friendsTab: 'online',
             activeServerId: null,
             activeChannelId: 'general',
+            activeDmUsername: null,
             replyingTo: null,
-            soundEnabled: true,
-            pendingRequests: [],
+            incomingRequests: [],
             notifications: [],
-            unreadDms: {},
-            servers: [
-                {
-                    id: 'vex_official',
-                    name: 'VEX Community',
-                    icon: 'V',
-                    owner: 'system',
-                    channels: [
-                        { id: 'general', name: 'general' },
-                        { id: 'minecraft-1-8', name: 'minecraft-1-8' },
-                        { id: 'clips-and-memes', name: 'clips-and-memes' }
-                    ]
-                }
-            ]
+            soundEnabled: true
         };
 
-        // ==================== SAFE STORAGE HELPERS ====================
+        // ==================== MOBILE DRAWER HELPERS ====================
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('secondary-sidebar');
+            const backdrop = document.getElementById('mobile-drawer-backdrop');
+            if (!sidebar) return;
+            const isHidden = sidebar.classList.contains('hidden');
+            if (isHidden) {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex');
+                backdrop?.classList.remove('hidden');
+            } else {
+                closeMobileSidebar();
+            }
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('secondary-sidebar');
+            const backdrop = document.getElementById('mobile-drawer-backdrop');
+            if (window.innerWidth < 640 && sidebar) {
+                sidebar.classList.add('hidden');
+                sidebar.classList.remove('flex');
+            }
+            backdrop?.classList.add('hidden');
+        }
+
+        // ==================== SAFE JSON STORAGE HELPERS ====================
         function readJson(key, fallback) {
             try {
                 const raw = localStorage.getItem(key);
@@ -685,19 +683,31 @@
             }
         }
 
-        function writeJson(key, val) {
+        function writeJson(key, value) {
             try {
-                localStorage.setItem(key, JSON.stringify(val));
+                localStorage.setItem(key, JSON.stringify(value));
             } catch (e) {}
         }
 
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // ==================== SOUND CHIME & TOAST ALERTS ====================
         function playChime() {
             if (!appState.soundEnabled) return;
             try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
-                osc.type = 'sine';
+                osc.type = 'triangle';
                 osc.frequency.setValueAtTime(587.33, ctx.currentTime);
                 osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
                 gain.gain.setValueAtTime(0.08, ctx.currentTime);
@@ -709,311 +719,288 @@
             } catch (e) {}
         }
 
-        function showToast(title, body, accent = '#FF5500') {
+        function showToast(title, body, duration = 4200) {
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
-            toast.className = 'toast-enter pointer-events-auto bg-[#232428] border border-white/10 rounded-xl p-3.5 shadow-2xl flex items-start gap-3';
-            toast.style.borderLeft = `4px solid ${accent}`;
+            toast.className = 'toast-enter pointer-events-auto bg-[#232428] border border-[#FF5500]/50 rounded-xl p-3.5 shadow-2xl flex items-start gap-3';
             toast.innerHTML = `
+                <div class="w-8 h-8 rounded-lg bg-[#FF5500]/20 text-[#FF5500] flex items-center justify-center shrink-0 font-bold">🔔</div>
                 <div class="flex-1 min-w-0">
-                    <div class="text-xs font-extrabold text-white">${escapeHtml(title)}</div>
-                    <div class="text-[11px] text-[#B5BAC1] mt-0.5">${escapeHtml(body)}</div>
+                    <div class="text-xs font-extrabold text-white truncate">${escapeHtml(title)}</div>
+                    <div class="text-xs text-[#B5BAC1] mt-0.5 leading-snug">${escapeHtml(body)}</div>
                 </div>
                 <button onclick="this.parentElement.remove()" class="text-[#949BA4] hover:text-white text-xs font-bold">✕</button>
             `;
             container.appendChild(toast);
             setTimeout(() => {
                 if (toast.parentElement) toast.remove();
-            }, 4500);
+            }, duration);
         }
 
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        // ==================== SUPABASE CLOUD BACKEND ====================
+        function normalizeSupabaseUrl(rawUrl) {
+            return String(rawUrl || '')
+                .trim()
+                .replace(/\/rest\/v1\/?$/i, '')
+                .replace(/\/+$/, '');
         }
 
-        // ==================== SUPABASE LIVE CLOUD SYNC ====================
-        function updateCloudStatusUi(connected, text) {
-            const label = document.getElementById('cloud-status-label');
-            const dot = document.getElementById('cloud-status-dot');
-            const sDot = document.getElementById('settings-cloud-dot');
-            const sBadge = document.getElementById('settings-cloud-badge');
+        function loadSupabaseSdk() {
+            return new Promise((resolve) => {
+                if (window.supabase && window.supabase.createClient) {
+                    resolve(true);
+                    return;
+                }
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+                script.onload = () => resolve(Boolean(window.supabase && window.supabase.createClient));
+                script.onerror = () => resolve(false);
+                document.head.appendChild(script);
+            });
+        }
 
-            if (label) label.textContent = text;
-            if (dot) dot.className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-amber-400'}`;
-            if (sDot) sDot.className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-amber-400'}`;
-            if (sBadge) {
-                sBadge.textContent = connected ? 'Supabase Live' : 'Local Mode';
-                sBadge.className = connected
-                    ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400'
+        function updateCloudStatusUi(connected, labelText) {
+            const authDot = document.getElementById('cloud-status-dot');
+            const authLabel = document.getElementById('cloud-status-label');
+            const setDot = document.getElementById('settings-cloud-dot');
+            const setBadge = document.getElementById('settings-cloud-badge');
+
+            if (authDot) {
+                authDot.className = connected
+                    ? 'w-2 h-2 rounded-full bg-emerald-400'
+                    : 'w-2 h-2 rounded-full bg-amber-400';
+            }
+            if (authLabel) authLabel.textContent = labelText;
+            if (setDot) {
+                setDot.className = connected
+                    ? 'w-2 h-2 rounded-full bg-emerald-400'
+                    : 'w-2 h-2 rounded-full bg-amber-400';
+            }
+            if (setBadge) {
+                setBadge.textContent = connected ? 'Supabase Connected' : 'Local Mode';
+                setBadge.className = connected
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300'
                     : 'text-[10px] font-bold px-2 py-0.5 rounded bg-white/10 text-[#B5BAC1]';
             }
         }
 
         async function initCloudSync() {
-            try {
-                const savedCfg = readJson(STORAGE_SUPABASE_CFG_KEY, null);
-                const cfg = (savedCfg && savedCfg.url && savedCfg.anonKey)
-                    ? savedCfg
-                    : (DEFAULT_SUPABASE_CONFIG.url && DEFAULT_SUPABASE_CONFIG.anonKey ? DEFAULT_SUPABASE_CONFIG : null);
+            const savedCfg = readJson(STORAGE_SUPABASE_CFG_KEY, null);
+            const activeCfg = (savedCfg && savedCfg.url && savedCfg.anonKey)
+                ? savedCfg
+                : (DEFAULT_SUPABASE_CONFIG.url && DEFAULT_SUPABASE_CONFIG.anonKey ? DEFAULT_SUPABASE_CONFIG : null);
 
-                if (!cfg || !cfg.url || !cfg.anonKey) {
-                    updateCloudStatusUi(false, 'Browser Sync Ready (Add Supabase Key in Settings for Cross-Device)');
-                    return false;
-                }
+            if (!activeCfg) {
+                supabaseClient = null;
+                updateCloudStatusUi(false, 'Local Sync Ready (Connect Supabase in Settings)');
+                return false;
+            }
 
-                // Normalize root Supabase URL (strip trailing /rest/v1 or slash if present)
-                const cleanUrl = cfg.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
-                const cleanKey = cfg.anonKey.trim();
-
-                // Persist active config permanently so you never have to enter it again
+            const cleanUrl = normalizeSupabaseUrl(activeCfg.url);
+            const cleanKey = String(activeCfg.anonKey || '').trim();
+            if (cleanUrl !== activeCfg.url || cleanKey !== activeCfg.anonKey) {
                 writeJson(STORAGE_SUPABASE_CFG_KEY, { url: cleanUrl, anonKey: cleanKey });
+            }
 
-                const sbMod = await import('https://esm.sh/@supabase/supabase-js@2');
-                supabaseClient = sbMod.createClient(cleanUrl, cleanKey);
+            const sdkLoaded = await loadSupabaseSdk();
+            if (!sdkLoaded) {
+                updateCloudStatusUi(false, 'Local Sync Ready (Offline)');
+                return false;
+            }
 
+            try {
+                supabaseClient = window.supabase.createClient(cleanUrl, cleanKey);
                 const { error } = await supabaseClient.from('vex_messages').select('id').limit(1);
                 if (error) {
-                    // Table not created yet—still connected to Supabase!
-                    updateCloudStatusUi(true, 'Supabase Connected (Run SQL Setup)');
-                    showToast('Supabase Connected!', 'Run the 2-table SQL snippet in Supabase SQL Editor to enable chat & bell sync.', '#F59E0B');
+                    updateCloudStatusUi(false, 'Supabase Connected (Run 2-Table SQL)');
                     return true;
                 }
-
                 updateCloudStatusUi(true, 'Supabase Live Multi-User Connected');
-                if (appState.currentUser) {
-                    bindInboxListeners();
-                    if (appState.activeView === 'chat') bindActiveChatListener();
-                }
                 return true;
             } catch (e) {
                 supabaseClient = null;
-                updateCloudStatusUi(false, 'Local & Cross-Tab Sync Active');
+                updateCloudStatusUi(false, 'Supabase Connection Failed');
                 return false;
             }
         }
 
         async function connectSupabaseConfig() {
-            const url = (document.getElementById('settings-sb-url').value || '').trim().replace(/\/$/, '');
-            const anonKey = (document.getElementById('settings-sb-key').value || '').trim();
-            if (!url.startsWith('https://') || !anonKey) {
-                showToast('Missing Details', 'Enter both your Supabase Project URL (https://...) and Anon Public Key.', '#EF4444');
+            const rawUrl = (document.getElementById('settings-sb-url').value || '').trim();
+            const rawKey = (document.getElementById('settings-sb-key').value || '').trim();
+            if (!rawUrl || !rawKey) {
+                showToast('Missing Supabase Info', 'Please paste both your Project URL and Anon Public Key.');
                 return;
             }
-            writeJson(STORAGE_SUPABASE_CFG_KEY, { url, anonKey });
-            showToast('Connecting...', 'Linking VEX CHAT to your Supabase project...');
+            const cleanUrl = normalizeSupabaseUrl(rawUrl);
+            document.getElementById('settings-sb-url').value = cleanUrl;
+            writeJson(STORAGE_SUPABASE_CFG_KEY, { url: cleanUrl, anonKey: rawKey });
             const ok = await initCloudSync();
             if (ok) {
-                playChime();
-                showToast('Supabase Connected!', 'Live cross-device chat & friend bell alerts are active!', '#10B981');
+                showToast('Supabase Connected!', 'Messages, profile updates & bell alerts now sync live across devices.');
+                if (appState.currentUser) {
+                    bindInboxListeners();
+                    if (appState.activeView === 'chat') subscribeToRoom(getRoomId());
+                }
             } else {
-                showToast('Connection Failed', 'Double-check your Project URL and Anon Public Key.', '#EF4444');
+                showToast('Connection Error', 'Check your Supabase URL and Anon Key and try again.');
             }
         }
 
         function disconnectSupabase() {
             localStorage.removeItem(STORAGE_SUPABASE_CFG_KEY);
+            if (sbPollInterval) clearInterval(sbPollInterval);
+            if (supabaseClient && sbInboxChannel) supabaseClient.removeChannel(sbInboxChannel);
+            if (supabaseClient && sbChatChannel) supabaseClient.removeChannel(sbChatChannel);
+            supabaseClient = null;
             document.getElementById('settings-sb-url').value = '';
             document.getElementById('settings-sb-key').value = '';
-            if (sbInboxChannel && supabaseClient) supabaseClient.removeChannel(sbInboxChannel);
-            if (sbChatChannel && supabaseClient) supabaseClient.removeChannel(sbChatChannel);
-            supabaseClient = null;
-            updateCloudStatusUi(false, 'Local Mode');
-            showToast('Supabase Disconnected', 'Switched back to local browser mode.');
+            updateCloudStatusUi(false, 'Local Sync Ready');
+            showToast('Disconnected', 'Switched back to local browser sync.');
         }
 
-        // ==================== AUTHENTICATION LOGIC ====================
+        // ==================== AUTHENTICATION & USER REGISTRY ====================
         function toggleAuthMode() {
             isRegisterMode = !isRegisterMode;
+            document.getElementById('auth-title').textContent = isRegisterMode ? 'Create an account' : 'Welcome back!';
+            document.getElementById('auth-subtitle').textContent = isRegisterMode ? 'Join VEX CHAT & VEX Arcade' : "We're so excited to see you again!";
             document.getElementById('register-fields').classList.toggle('hidden', !isRegisterMode);
             document.getElementById('email-field-wrap').classList.toggle('hidden', !isRegisterMode);
-            document.getElementById('auth-title').textContent = isRegisterMode ? 'Create an account' : 'Welcome back!';
-            document.getElementById('auth-subtitle').textContent = isRegisterMode ? 'Join VEX CHAT & connect with friends live!' : "We're so excited to see you again!";
-            document.getElementById('auth-submit-btn').textContent = isRegisterMode ? 'Continue' : 'Log In';
+            document.getElementById('auth-submit-btn').textContent = isRegisterMode ? 'Register & Enter' : 'Log In';
             document.getElementById('auth-switch-prompt').textContent = isRegisterMode ? 'Already have an account?' : 'Need an account?';
             document.getElementById('auth-switch-btn').textContent = isRegisterMode ? 'Log In' : 'Register';
             document.getElementById('auth-error').classList.add('hidden');
         }
 
         function toggleAuthPasswordVisibility() {
-            const inp = document.getElementById('auth-password');
-            inp.type = inp.type === 'password' ? 'text' : 'password';
+            const input = document.getElementById('auth-password');
+            input.type = input.type === 'password' ? 'text' : 'password';
         }
 
-        function handleAuthFileUpload(e) {
-            const file = e.target.files && e.target.files[0];
+        function handleAuthFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = () => {
-                uploadedAvatarDataUrl = reader.result;
-                document.getElementById('auth-avatar-preview').src = uploadedAvatarDataUrl;
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 96;
+                    canvas.height = 96;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, 96, 96);
+                    uploadedAvatarDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    document.getElementById('auth-avatar-preview').src = uploadedAvatarDataUrl;
+                };
+                img.src = reader.result;
             };
             reader.readAsDataURL(file);
         }
 
-        async function handleAuthSubmit(e) {
+        function handleSettingsAvatarUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 96;
+                    canvas.height = 96;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, 96, 96);
+                    pendingSettingsAvatarDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    showToast('Photo Ready', 'Click Save Changes to update your profile picture!');
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showAuthError(msg) {
+            const el = document.getElementById('auth-error');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function handleAuthSubmit(e) {
             e.preventDefault();
-            const errEl = document.getElementById('auth-error');
-            errEl.classList.add('hidden');
+            const rawUser = document.getElementById('auth-username').value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
+            const password = document.getElementById('auth-password').value;
+            const displayName = (document.getElementById('auth-displayname').value || '').trim() || rawUser;
+            const email = (document.getElementById('auth-email').value || '').trim();
 
-            const rawUsername = document.getElementById('auth-username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
-            const password = document.getElementById('auth-password').value.trim();
-            const displayName = (document.getElementById('auth-displayname').value || rawUsername).trim();
-
-            if (!rawUsername || !password) {
-                errEl.textContent = 'Please enter a valid username (letters, numbers, underscores) and password.';
-                errEl.classList.remove('hidden');
+            if (!rawUser || rawUser.length < 2) {
+                showAuthError('Please enter a valid username (at least 2 letters or numbers).');
+                return;
+            }
+            if (!password || password.length < 3) {
+                showAuthError('Password must be at least 3 characters.');
                 return;
             }
 
-            const usersMap = readJson(STORAGE_USERS_KEY, {});
-
+            const users = readJson(STORAGE_USERS_KEY, {});
             if (isRegisterMode) {
-                if (usersMap[rawUsername]) {
-                    errEl.textContent = `Username "@${rawUsername}" is already taken on this device. Try logging in!`;
-                    errEl.classList.remove('hidden');
+                if (users[rawUser]) {
+                    showAuthError(`Username "@${rawUser}" is already taken on this device. Try logging in or pick another username.`);
                     return;
                 }
                 const newUser = {
-                    username: rawUsername,
-                    displayName: displayName || rawUsername,
+                    username: rawUser,
+                    displayName,
+                    email,
                     password,
-                    avatar: uploadedAvatarDataUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(rawUsername)}`,
-                    bio: 'Hey there! I am using VEX CHAT.',
-                    friends: []
+                    avatar: uploadedAvatarDataUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(rawUser)}`,
+                    bio: 'Playing on VEX CHAT & Arcade',
+                    friends: [],
+                    blocked: []
                 };
-                usersMap[rawUsername] = newUser;
-                writeJson(STORAGE_USERS_KEY, usersMap);
-                await syncUserProfileToCloud(newUser);
-                completeLogin(newUser);
+                users[rawUser] = newUser;
+                writeJson(STORAGE_USERS_KEY, users);
+                loginWithUserObject(newUser);
             } else {
-                const existing = usersMap[rawUsername];
+                const existing = users[rawUser];
                 if (!existing) {
-                    // Auto-create seamless account if logging in for first time on a new device
-                    const autoUser = {
-                        username: rawUsername,
-                        displayName: rawUsername.charAt(0).toUpperCase() + rawUsername.slice(1),
-                        password,
-                        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(rawUsername)}`,
-                        bio: 'Ready to chat & game on VEX CHAT!',
-                        friends: []
-                    };
-                    usersMap[rawUsername] = autoUser;
-                    writeJson(STORAGE_USERS_KEY, usersMap);
-                    await syncUserProfileToCloud(autoUser);
-                    completeLogin(autoUser);
-                } else {
-                    completeLogin(existing);
+                    showAuthError(`No local account found for "@${rawUser}". Click "Register" below to create it!`);
+                    return;
                 }
+                if (existing.password !== password) {
+                    showAuthError('Incorrect password. Please try again.');
+                    return;
+                }
+                loginWithUserObject(existing);
             }
         }
 
         function quickDemoLogin() {
-            const usersMap = readJson(STORAGE_USERS_KEY, {});
-            if (!usersMap['vex_player']) {
-                usersMap['vex_player'] = {
-                    username: 'vex_player',
-                    displayName: 'VEX Player',
+            const users = readJson(STORAGE_USERS_KEY, {});
+            if (!users['alex_vex']) {
+                users['alex_vex'] = {
+                    username: 'alex_vex',
+                    displayName: 'Alex (VEX)',
+                    email: 'alex@vexchat.gg',
                     password: 'demo',
-                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=VexPlayer',
-                    bio: 'Exploring VEX CHAT & Minecraft 1.8',
-                    friends: []
+                    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=AlexVex',
+                    bio: 'Building in Minecraft 1.8 & chatting on VEX',
+                    friends: [],
+                    blocked: []
                 };
-                writeJson(STORAGE_USERS_KEY, usersMap);
+                writeJson(STORAGE_USERS_KEY, users);
             }
-            completeLogin(usersMap['vex_player']);
-        }
-
-        async function syncUserProfileToCloud(userObj) {
-            if (!supabaseClient || !userObj) return;
-            try {
-                // Broadcast a profile_update event to all connected friends so their friend list & roster update live
-                const friends = userObj.friends || [];
-                for (const f of friends) {
-                    const pid = `prof_${userObj.username}_to_${f.username}_${Date.now()}`;
-                    await supabaseClient.from('vex_inbox').upsert({
-                        id: pid,
-                        to_username: f.username,
-                        type: 'profile_update',
-                        title: userObj.bio || 'VEX CHAT Member',
-                        text: userObj.bio || 'VEX CHAT Member',
-                        from_username: userObj.username,
-                        from_display_name: userObj.displayName,
-                        from_avatar: userObj.avatar,
-                        status: 'unread',
-                        created_at: Date.now()
-                    });
-                }
-            } catch (e) {}
-        }
-
-        function applyFriendProfileUpdate(fromUsername, displayName, avatar, bio) {
-            if (!appState.currentUser || !fromUsername) return;
-            let changed = false;
-            (appState.currentUser.friends || []).forEach(f => {
-                if (f.username === fromUsername) {
-                    if (displayName && f.displayName !== displayName) { f.displayName = displayName; changed = true; }
-                    if (avatar && f.avatar !== avatar) { f.avatar = avatar; changed = true; }
-                    if (bio && f.bio !== bio) { f.bio = bio; changed = true; }
-                }
-            });
-            if (changed) {
-                persistCurrentUser();
-                renderFriendsSidebarList();
-                renderFriendsMainList();
-                renderRightRoster();
-            }
-        }
-
-        function completeLogin(userObj) {
-            appState.currentUser = userObj;
-            writeJson(STORAGE_SESSION_KEY, userObj.username);
-
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('app-shell').classList.remove('hidden');
-
-            document.getElementById('dock-user-avatar').src = userObj.avatar;
-            document.getElementById('dock-user-display').textContent = userObj.displayName;
-            document.getElementById('dock-user-username').textContent = `@${userObj.username}`;
-
-            loadServersState();
-            renderServerRail();
-            renderFriendsSidebarList();
-            renderFriendsMainList();
-            renderRightRoster();
-            bindInboxListeners();
-            selectHomeView();
-            showToast(`Welcome back, ${userObj.displayName}!`, 'Click the top bell 🔔 anytime to check friend requests.');
-        }
-
-        function logoutUser() {
-            closeModal('settings-modal');
-            if (sbInboxChannel && supabaseClient) { supabaseClient.removeChannel(sbInboxChannel); sbInboxChannel = null; }
-            if (sbChatChannel && supabaseClient) { supabaseClient.removeChannel(sbChatChannel); sbChatChannel = null; }
-            appState.currentUser = null;
-            localStorage.removeItem(STORAGE_SESSION_KEY);
-            document.getElementById('app-shell').classList.add('hidden');
-            document.getElementById('auth-screen').classList.remove('hidden');
-            renderSavedAccountsList();
+            loginWithUserObject(users['alex_vex']);
         }
 
         function renderSavedAccountsList() {
-            const usersMap = readJson(STORAGE_USERS_KEY, {});
-            const list = Object.values(usersMap);
+            const users = readJson(STORAGE_USERS_KEY, {});
+            const list = Object.values(users);
             const box = document.getElementById('saved-accounts-box');
-            const listEl = document.getElementById('saved-accounts-list');
-            if (!box || !listEl) return;
-
+            const container = document.getElementById('saved-accounts-list');
             if (!list.length) {
                 box.classList.add('hidden');
                 return;
             }
             box.classList.remove('hidden');
-            listEl.innerHTML = list.map(u => `
+            container.innerHTML = list.map(u => `
                 <button type="button" onclick="quickSwitchUser('${escapeHtml(u.username)}')" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#1E1F22] hover:bg-[#383A40] border border-white/10 text-xs text-white transition cursor-pointer">
                     <img src="${escapeHtml(u.avatar)}" class="w-5 h-5 rounded-full object-cover">
                     <span class="font-semibold">${escapeHtml(u.displayName)}</span>
@@ -1022,37 +1009,151 @@
         }
 
         function quickSwitchUser(username) {
-            const usersMap = readJson(STORAGE_USERS_KEY, {});
-            if (usersMap[username]) completeLogin(usersMap[username]);
+            const users = readJson(STORAGE_USERS_KEY, {});
+            if (users[username]) loginWithUserObject(users[username]);
+        }
+
+        function loginWithUserObject(userObj) {
+            appState.currentUser = userObj;
+            writeJson(STORAGE_SESSION_KEY, userObj.username);
+
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            document.getElementById('dock-user-avatar').src = userObj.avatar;
+            document.getElementById('dock-user-display').textContent = userObj.displayName;
+            document.getElementById('dock-user-username').textContent = '@' + userObj.username;
+
+            ensureDefaultServers();
+            renderServerRail();
+            renderDmFriendsList();
+            renderRightRoster();
+            bindInboxListeners();
+            openFriendsView('online');
+            showToast(`Welcome, ${userObj.displayName}!`, 'VEX CHAT is live. Check the bell or add friends anytime.');
+        }
+
+        function logoutUser() {
+            closeModal('settings-modal');
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            if (sbPollInterval) clearInterval(sbPollInterval);
+            if (supabaseClient && sbInboxChannel) supabaseClient.removeChannel(sbInboxChannel);
+            if (supabaseClient && sbChatChannel) supabaseClient.removeChannel(sbChatChannel);
+            appState.currentUser = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            renderSavedAccountsList();
         }
 
         function persistCurrentUser() {
             if (!appState.currentUser) return;
-            const usersMap = readJson(STORAGE_USERS_KEY, {});
-            usersMap[appState.currentUser.username] = appState.currentUser;
-            writeJson(STORAGE_USERS_KEY, usersMap);
+            const users = readJson(STORAGE_USERS_KEY, {});
+            users[appState.currentUser.username] = appState.currentUser;
+            writeJson(STORAGE_USERS_KEY, users);
         }
 
-        function toggleNotificationPopover() {
+        // ==================== NOTIFICATION BELL & INBOX SYSTEM ====================
+        function toggleNotificationPopover(event) {
+            if (event) event.stopPropagation();
             const pop = document.getElementById('notif-popover');
-            if (pop) pop.classList.toggle('hidden');
+            if (!pop) return;
+            const willOpen = pop.classList.contains('hidden');
+            pop.classList.toggle('hidden');
+            if (willOpen) {
+                refreshLocalInbox();
+                pollSupabaseNow();
+            }
+        }
+
+        function animateBellIcon() {
+            const btn = document.getElementById('notif-bell-btn');
+            if (!btn) return;
+            btn.classList.remove('bell-ringing');
+            void btn.offsetWidth;
+            btn.classList.add('bell-ringing');
+        }
+
+        async function pollSupabaseNow() {
+            if (!supabaseClient || !appState.currentUser) return;
+            try {
+                const me = appState.currentUser.username.trim().toLowerCase();
+                const { data, error } = await supabaseClient
+                    .from('vex_inbox')
+                    .select('*')
+                    .ilike('to_username', me);
+
+                if (!error && Array.isArray(data)) {
+                    mergeIncomingInboxItems(data.map(mapSbInboxRow));
+                }
+
+                // Check if any outgoing friend request was accepted on another device
+                const { data: sentData, error: sentErr } = await supabaseClient
+                    .from('vex_inbox')
+                    .select('*')
+                    .ilike('from_username', me);
+
+                if (!sentErr && Array.isArray(sentData)) {
+                    let addedAny = false;
+                    const users = readJson(STORAGE_USERS_KEY, {});
+                    sentData.forEach(row => {
+                        if (row.type === 'friend_request' && row.status === 'accepted' && row.to_username) {
+                            const friendUname = row.to_username.trim().toLowerCase();
+                            if (friendUname && !appState.currentUser.friends.includes(friendUname)) {
+                                appState.currentUser.friends.push(friendUname);
+                                if (!users[friendUname]) {
+                                    users[friendUname] = {
+                                        username: friendUname,
+                                        displayName: friendUname,
+                                        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(friendUname)}`,
+                                        bio: 'VEX CHAT Friend',
+                                        friends: [me],
+                                        blocked: []
+                                    };
+                                }
+                                addedAny = true;
+                            }
+                        }
+                    });
+                    if (addedAny) {
+                        persistCurrentUser();
+                        writeJson(STORAGE_USERS_KEY, users);
+                        renderDmFriendsList();
+                        renderFriendsMainList();
+                        renderRightRoster();
+                    }
+                }
+
+                if (appState.activeView === 'chat') {
+                    const roomId = getRoomId();
+                    const { data: msgData, error: msgErr } = await supabaseClient
+                        .from('vex_messages')
+                        .select('*')
+                        .eq('room_id', roomId);
+                    if (!msgErr && Array.isArray(msgData)) {
+                        const sortedMsgs = msgData.map(mapSbMsgRow).sort((a, b) => a.ts - b.ts);
+                        const allMsgs = readJson(STORAGE_MESSAGES_KEY, {});
+                        const prevLen = (allMsgs[roomId] || []).length;
+                        if (sortedMsgs.length !== prevLen) {
+                            allMsgs[roomId] = sortedMsgs;
+                            writeJson(STORAGE_MESSAGES_KEY, allMsgs);
+                            renderRoomMessages(roomId);
+                        }
+                    }
+                }
+            } catch (e) {}
         }
 
         async function bindInboxListeners() {
             if (!appState.currentUser) return;
             refreshLocalInbox();
 
+            if (sbPollInterval) clearInterval(sbPollInterval);
+            sbPollInterval = setInterval(pollSupabaseNow, 3000);
+
             if (supabaseClient) {
                 try {
-                    const me = appState.currentUser.username;
-                    const { data } = await supabaseClient
-                        .from('vex_inbox')
-                        .select('*')
-                        .eq('to_username', me);
-
-                    if (Array.isArray(data)) {
-                        mergeIncomingInboxItems(data.map(mapSbInboxRow));
-                    }
+                    const me = appState.currentUser.username.trim().toLowerCase();
+                    await pollSupabaseNow();
 
                     if (sbInboxChannel) supabaseClient.removeChannel(sbInboxChannel);
                     sbInboxChannel = supabaseClient
@@ -1060,16 +1161,9 @@
                         .on('postgres_changes', {
                             event: '*',
                             schema: 'public',
-                            table: 'vex_inbox',
-                            filter: `to_username=eq.${me}`
-                        }, async () => {
-                            const { data: fresh } = await supabaseClient
-                                .from('vex_inbox')
-                                .select('*')
-                                .eq('to_username', me);
-                            if (Array.isArray(fresh)) {
-                                mergeIncomingInboxItems(fresh.map(mapSbInboxRow));
-                            }
+                            table: 'vex_inbox'
+                        }, () => {
+                            pollSupabaseNow();
                         })
                         .subscribe();
                 } catch (e) {}
@@ -1080,58 +1174,56 @@
             return {
                 docId: row.id,
                 type: row.type,
-                title: row.title || '',
-                text: row.text || '',
+                title: row.title,
+                text: row.text,
                 fromUsername: row.from_username,
                 fromDisplayName: row.from_display_name || row.from_username,
-                fromAvatar: row.from_avatar || '',
+                fromAvatar: row.from_avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(row.from_username || 'vex')}`,
                 status: row.status || 'pending',
-                createdAt: row.created_at || Date.now()
+                createdAt: Number(row.created_at) || Date.now()
             };
+        }
+
+        function mergeIncomingInboxItems(cloudItems) {
+            if (!appState.currentUser) return;
+            const me = appState.currentUser.username;
+            const allInbox = readJson(STORAGE_INBOX_KEY, {});
+            const existing = allInbox[me] || [];
+            const map = new Map(existing.map(i => [i.docId, i]));
+            cloudItems.forEach(item => {
+                if (item.status === 'pending' && !map.has(item.docId)) {
+                    map.set(item.docId, item);
+                }
+            });
+            allInbox[me] = Array.from(map.values());
+            writeJson(STORAGE_INBOX_KEY, allInbox);
+            refreshLocalInbox();
         }
 
         function refreshLocalInbox() {
             if (!appState.currentUser) return;
+            const prevCount = appState.incomingRequests.length + appState.notifications.length;
             const allInbox = readJson(STORAGE_INBOX_KEY, {});
             const myItems = allInbox[appState.currentUser.username] || [];
-            mergeIncomingInboxItems(myItems);
-        }
 
-        function mergeIncomingInboxItems(items) {
-            const prevCount = appState.pendingRequests.length + appState.notifications.length;
-            const reqs = [];
-            const notes = [];
+            const reqs = myItems.filter(i => i.type === 'friend_request' && i.status === 'pending');
+            const notes = myItems.filter(i => i.type !== 'friend_request' && i.status === 'pending');
 
-            items.forEach(item => {
-                if (item.type === 'profile_update') {
-                    applyFriendProfileUpdate(item.fromUsername, item.fromDisplayName, item.fromAvatar, item.text);
-                    if (item.status !== 'handled') markInboxItemHandled(item.docId);
-                    return;
-                }
-                if (item.status === 'handled') return;
-                if (item.type === 'friend_request') {
-                    // Skip if already friends
-                    if ((appState.currentUser.friends || []).some(f => f.username === item.fromUsername)) return;
-                    reqs.push(item);
-                } else {
-                    notes.push(item);
-                }
-            });
-
-            appState.pendingRequests = reqs;
+            appState.incomingRequests = reqs;
             appState.notifications = notes;
-            const newTotal = reqs.length + notes.length;
 
+            const newTotal = reqs.length + notes.length;
             updateBellBadges();
             renderNotificationPopover();
             renderFriendsMainList();
 
             if (newTotal > prevCount) {
+                animateBellIcon();
                 playChime();
                 const latest = reqs[reqs.length - 1] || notes[notes.length - 1];
                 if (latest) {
                     showToast(
-                        latest.type === 'friend_request' ? 'New Friend Request!' : 'New Notification',
+                        latest.type === 'friend_request' ? '🔔 New Friend Request!' : '🔔 New Notification',
                         latest.type === 'friend_request'
                             ? `${latest.fromDisplayName} (@${latest.fromUsername}) wants to be your friend!`
                             : (latest.text || 'Check your inbox bell.')
@@ -1141,235 +1233,148 @@
         }
 
         function updateBellBadges() {
-            const total = appState.pendingRequests.length + appState.notifications.length;
+            const totalUnread = appState.incomingRequests.length + appState.notifications.length;
             const bellBadge = document.getElementById('notif-bell-badge');
             const railBadge = document.getElementById('rail-unread-badge');
             const sidebarPill = document.getElementById('sidebar-pending-pill');
             const tabBadge = document.getElementById('tab-pending-badge');
             const popoverPill = document.getElementById('popover-count-pill');
 
-            if (total > 0) {
-                bellBadge.textContent = total;
-                bellBadge.classList.remove('hidden');
-                railBadge.textContent = total;
-                railBadge.classList.remove('hidden');
-            } else {
-                bellBadge.classList.add('hidden');
-                railBadge.classList.add('hidden');
-            }
+            [bellBadge, railBadge].forEach(el => {
+                if (!el) return;
+                if (totalUnread > 0) {
+                    el.textContent = totalUnread;
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
 
-            if (appState.pendingRequests.length > 0) {
-                sidebarPill.textContent = appState.pendingRequests.length;
-                sidebarPill.classList.remove('hidden');
-                tabBadge.textContent = appState.pendingRequests.length;
-                tabBadge.classList.remove('hidden');
-            } else {
-                sidebarPill.classList.add('hidden');
-                tabBadge.classList.add('hidden');
-            }
+            const pendingCount = appState.incomingRequests.length;
+            [sidebarPill, tabBadge].forEach(el => {
+                if (!el) return;
+                if (pendingCount > 0) {
+                    el.textContent = pendingCount;
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
 
-            if (popoverPill) {
-                popoverPill.textContent = `${total} New`;
-            }
+            if (popoverPill) popoverPill.textContent = `${totalUnread} New`;
         }
 
         function renderNotificationPopover() {
             const listEl = document.getElementById('notif-popover-list');
             if (!listEl) return;
 
-            const all = [
-                ...appState.pendingRequests.map(r => ({ ...r, _kind: 'req' })),
-                ...appState.notifications.map(n => ({ ...n, _kind: 'note' }))
-            ];
+            const combined = [
+                ...appState.incomingRequests.map(r => ({ ...r, kind: 'request' })),
+                ...appState.notifications.map(n => ({ ...n, kind: 'alert' }))
+            ].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-            if (!all.length) {
-                listEl.innerHTML = `<div class="p-6 text-center text-xs text-[#949BA4]">You're all caught up! No pending friend requests.</div>`;
+            if (!combined.length) {
+                listEl.innerHTML = `<div class="p-6 text-center text-xs text-[#949BA4]">You're all caught up! No pending friend requests or unread notifications.</div>`;
                 return;
             }
 
-            listEl.innerHTML = all.map(item => {
-                if (item._kind === 'req') {
+            listEl.innerHTML = combined.map(item => {
+                if (item.kind === 'request') {
                     return `
-                        <div class="p-3.5 flex items-center justify-between gap-2.5 hover:bg-white/5">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <img src="${escapeHtml(item.fromAvatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + item.fromUsername)}" class="w-9 h-9 rounded-full object-cover bg-[#1E1F22] shrink-0">
-                                <div class="min-w-0">
-                                    <div class="text-xs font-bold text-white truncate">${escapeHtml(item.fromDisplayName)}</div>
-                                    <div class="text-[11px] text-[#FF6E26] truncate">Sent you a friend request</div>
+                        <div class="p-3.5 hover:bg-white/[0.03] transition flex items-start gap-3">
+                            <img src="${escapeHtml(item.fromAvatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + item.fromUsername)}" class="w-9 h-9 rounded-full object-cover bg-[#1E1F22] shrink-0">
+                            <div class="flex-1 min-w-0">
+                                <div class="text-xs font-bold text-white truncate">${escapeHtml(item.fromDisplayName)} <span class="text-[#949BA4] font-normal">@${escapeHtml(item.fromUsername)}</span></div>
+                                <div class="text-[11px] text-[#B5BAC1] mt-0.5">Sent you a friend request</div>
+                                <div class="flex items-center gap-2 mt-2">
+                                    <button onclick="acceptFriendRequest('${escapeHtml(item.docId)}')" class="px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer">Accept</button>
+                                    <button onclick="declineFriendRequest('${escapeHtml(item.docId)}')" class="px-3 py-1 rounded-md bg-[#383A40] hover:bg-red-500/20 text-[#B5BAC1] hover:text-red-300 text-[11px] font-semibold cursor-pointer">Ignore</button>
                                 </div>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button onclick="acceptFriendRequest('${escapeHtml(item.docId)}')" title="Accept" class="w-7 h-7 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center cursor-pointer">✓</button>
-                                <button onclick="declineFriendRequest('${escapeHtml(item.docId)}')" title="Ignore" class="w-7 h-7 rounded-full bg-[#383A40] hover:bg-red-500 text-white text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>
                             </div>
                         </div>
                     `;
                 }
                 return `
-                    <div class="p-3.5 text-xs text-[#B5BAC1] hover:bg-white/5">
-                        <div class="font-bold text-white mb-0.5">${escapeHtml(item.title || 'Notification')}</div>
-                        <div>${escapeHtml(item.text || '')}</div>
+                    <div onclick="openDmChat('${escapeHtml(item.fromUsername)}'); dismissNotification('${escapeHtml(item.docId)}')" class="p-3.5 hover:bg-white/[0.04] transition flex items-start gap-3 cursor-pointer">
+                        <img src="${escapeHtml(item.fromAvatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + item.fromUsername)}" class="w-8 h-8 rounded-full object-cover bg-[#1E1F22] shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold text-white truncate">${escapeHtml(item.title || 'New Message')}</div>
+                            <div class="text-[11px] text-[#B5BAC1] mt-0.5 line-clamp-2">${escapeHtml(item.text || '')}</div>
+                        </div>
                     </div>
                 `;
             }).join('');
         }
 
-        async function handleAddFriend(e) {
-            e.preventDefault();
-            const input = document.getElementById('add-friend-input');
-            const feedback = document.getElementById('add-friend-feedback');
-            const targetUsername = input.value.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '');
-
-            feedback.classList.remove('hidden', 'text-red-400', 'text-emerald-400');
-
-            if (!targetUsername) {
-                feedback.textContent = 'Please enter a valid username.';
-                feedback.classList.add('text-red-400');
-                return;
-            }
-            if (targetUsername === appState.currentUser.username) {
-                feedback.textContent = "You can't send a friend request to yourself!";
-                feedback.classList.add('text-red-400');
-                return;
-            }
-            if ((appState.currentUser.friends || []).some(f => f.username === targetUsername)) {
-                feedback.textContent = `You are already friends with @${targetUsername}!`;
-                feedback.classList.add('text-emerald-400');
-                return;
-            }
-
-            const reqId = `req_${appState.currentUser.username}_to_${targetUsername}_${Date.now()}`;
-            const requestPayload = {
-                docId: reqId,
-                type: 'friend_request',
-                fromUsername: appState.currentUser.username,
-                fromDisplayName: appState.currentUser.displayName,
-                fromAvatar: appState.currentUser.avatar,
-                status: 'pending',
-                createdAt: Date.now()
-            };
-
-            // 1. Save to local cross-tab inbox
+        async function acceptFriendRequest(docId) {
+            if (!appState.currentUser) return;
+            const me = appState.currentUser.username;
             const allInbox = readJson(STORAGE_INBOX_KEY, {});
-            if (!allInbox[targetUsername]) allInbox[targetUsername] = [];
-            allInbox[targetUsername].push(requestPayload);
+            const myList = allInbox[me] || [];
+            const req = myList.find(i => i.docId === docId);
+            if (!req) return;
+
+            req.status = 'accepted';
+            allInbox[me] = myList.filter(i => i.docId !== docId);
             writeJson(STORAGE_INBOX_KEY, allInbox);
 
-            // 2. Save to Supabase if connected
-            if (supabaseClient) {
-                try {
-                    await supabaseClient.from('vex_inbox').upsert({
-                        id: reqId,
-                        to_username: targetUsername,
-                        type: 'friend_request',
-                        from_username: appState.currentUser.username,
-                        from_display_name: appState.currentUser.displayName,
-                        from_avatar: appState.currentUser.avatar,
-                        status: 'pending',
-                        created_at: Date.now()
-                    });
-                } catch (err) {}
-            }
-
-            input.value = '';
-            feedback.textContent = `Success! Friend request sent to @${targetUsername}. It will ring their notification bell!`;
-            feedback.classList.add('text-emerald-400');
-            playChime();
-            showToast('Friend Request Sent', `Sent live invite to @${targetUsername}`);
-        }
-
-        async function acceptFriendRequest(docId) {
-            const req = appState.pendingRequests.find(r => r.docId === docId);
-            if (!req || !appState.currentUser) return;
-
-            if (!appState.currentUser.friends) appState.currentUser.friends = [];
-            if (!appState.currentUser.friends.some(f => f.username === req.fromUsername)) {
-                appState.currentUser.friends.push({
-                    username: req.fromUsername,
-                    displayName: req.fromDisplayName || req.fromUsername,
-                    avatar: req.fromAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${req.fromUsername}`,
-                    bio: 'VEX CHAT Friend'
-                });
+            if (!appState.currentUser.friends.includes(req.fromUsername)) {
+                appState.currentUser.friends.push(req.fromUsername);
                 persistCurrentUser();
             }
 
-            // Also reciprocally add current user to sender's local profile if on same device
-            const usersMap = readJson(STORAGE_USERS_KEY, {});
-            if (usersMap[req.fromUsername]) {
-                if (!usersMap[req.fromUsername].friends) usersMap[req.fromUsername].friends = [];
-                if (!usersMap[req.fromUsername].friends.some(f => f.username === appState.currentUser.username)) {
-                    usersMap[req.fromUsername].friends.push({
-                        username: appState.currentUser.username,
-                        displayName: appState.currentUser.displayName,
-                        avatar: appState.currentUser.avatar,
-                        bio: appState.currentUser.bio || ''
-                    });
-                    writeJson(STORAGE_USERS_KEY, usersMap);
-                }
+            const users = readJson(STORAGE_USERS_KEY, {});
+            if (!users[req.fromUsername]) {
+                users[req.fromUsername] = {
+                    username: req.fromUsername,
+                    displayName: req.fromDisplayName || req.fromUsername,
+                    avatar: req.fromAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(req.fromUsername)}`,
+                    bio: 'VEX CHAT Friend',
+                    friends: [me],
+                    blocked: []
+                };
+            } else if (!users[req.fromUsername].friends.includes(me)) {
+                users[req.fromUsername].friends.push(me);
             }
-
-            await markInboxItemHandled(docId);
-
-            // Notify the requester back via cloud/local
-            const ackId = `ack_${Date.now()}`;
-            const ackPayload = {
-                docId: ackId,
-                type: 'friend_accepted',
-                title: 'Friend Request Accepted!',
-                text: `${appState.currentUser.displayName} (@${appState.currentUser.username}) accepted your friend request!`,
-                fromUsername: appState.currentUser.username,
-                fromDisplayName: appState.currentUser.displayName,
-                fromAvatar: appState.currentUser.avatar,
-                status: 'unread',
-                createdAt: Date.now()
-            };
-            const allInbox = readJson(STORAGE_INBOX_KEY, {});
-            if (!allInbox[req.fromUsername]) allInbox[req.fromUsername] = [];
-            allInbox[req.fromUsername].push(ackPayload);
-            writeJson(STORAGE_INBOX_KEY, allInbox);
+            writeJson(STORAGE_USERS_KEY, users);
 
             if (supabaseClient) {
                 try {
-                    await supabaseClient.from('vex_inbox').upsert({
-                        id: ackId,
-                        to_username: req.fromUsername,
-                        type: 'friend_accepted',
-                        title: 'Friend Request Accepted!',
-                        text: ackPayload.text,
-                        from_username: appState.currentUser.username,
-                        from_display_name: appState.currentUser.displayName,
-                        from_avatar: appState.currentUser.avatar,
-                        status: 'unread',
-                        created_at: Date.now()
-                    });
+                    await supabaseClient.from('vex_inbox').update({ status: 'accepted' }).eq('id', docId);
                 } catch (e) {}
             }
 
-            renderFriendsSidebarList();
-            renderFriendsMainList();
+            refreshLocalInbox();
+            renderDmFriendsList();
             renderRightRoster();
-            playChime();
-            showToast('Friend Added!', `You and ${req.fromDisplayName} are now friends.`, '#10B981');
+            showToast('Friend Added!', `You and ${req.fromDisplayName} are now friends!`);
         }
 
         async function declineFriendRequest(docId) {
-            await markInboxItemHandled(docId);
-            showToast('Request Ignored', 'Friend request removed from inbox.');
-        }
-
-        async function markInboxItemHandled(docId) {
             if (!appState.currentUser) return;
+            const me = appState.currentUser.username;
             const allInbox = readJson(STORAGE_INBOX_KEY, {});
-            const myList = allInbox[appState.currentUser.username] || [];
-            myList.forEach(item => {
-                if (item.docId === docId) item.status = 'handled';
-            });
-            allInbox[appState.currentUser.username] = myList;
+            allInbox[me] = (allInbox[me] || []).filter(i => i.docId !== docId);
             writeJson(STORAGE_INBOX_KEY, allInbox);
 
             if (supabaseClient) {
                 try {
-                    await supabaseClient.from('vex_inbox').update({ status: 'handled' }).eq('id', docId);
+                    await supabaseClient.from('vex_inbox').update({ status: 'declined' }).eq('id', docId);
+                } catch (e) {}
+            }
+            refreshLocalInbox();
+            showToast('Request Ignored', 'The friend request was removed.');
+        }
+
+        async function dismissNotification(docId) {
+            if (!appState.currentUser) return;
+            const me = appState.currentUser.username;
+            const allInbox = readJson(STORAGE_INBOX_KEY, {});
+            allInbox[me] = (allInbox[me] || []).filter(i => i.docId !== docId);
+            writeJson(STORAGE_INBOX_KEY, allInbox);
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('vex_inbox').update({ status: 'read' }).eq('id', docId);
                 } catch (e) {}
             }
             refreshLocalInbox();
@@ -1377,12 +1382,9 @@
 
         function markAllNotificationsRead() {
             if (!appState.currentUser) return;
+            const me = appState.currentUser.username;
             const allInbox = readJson(STORAGE_INBOX_KEY, {});
-            const myList = allInbox[appState.currentUser.username] || [];
-            myList.forEach(item => {
-                if (item.type !== 'friend_request') item.status = 'handled';
-            });
-            allInbox[appState.currentUser.username] = myList;
+            allInbox[me] = (allInbox[me] || []).filter(i => i.type === 'friend_request' && i.status === 'pending');
             writeJson(STORAGE_INBOX_KEY, allInbox);
             refreshLocalInbox();
         }
@@ -1395,7 +1397,7 @@
             allInbox[appState.currentUser.username].push({
                 docId: testId,
                 type: 'friend_request',
-                fromUsername: 'landon',
+                fromUsername: 'landon_' + Math.floor(10 + Math.random() * 89),
                 fromDisplayName: 'Landon',
                 fromAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Landon',
                 status: 'pending',
@@ -1403,42 +1405,145 @@
             });
             writeJson(STORAGE_INBOX_KEY, allInbox);
             refreshLocalInbox();
+            const pop = document.getElementById('notif-popover');
+            if (pop) pop.classList.remove('hidden');
         }
 
-        // ==================== REMOVE / DELETE PERSON ====================
-        function removeFriend(username) {
+        // ==================== FRIEND REQUESTS & PERSON REMOVAL ====================
+        async function handleAddFriend(e) {
+            e.preventDefault();
             if (!appState.currentUser) return;
-            appState.currentUser.friends = (appState.currentUser.friends || []).filter(f => f.username !== username);
+            const input = document.getElementById('add-friend-input');
+            const feedback = document.getElementById('add-friend-feedback');
+            const target = input.value.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_.-]/g, '');
+
+            feedback.classList.remove('hidden');
+            if (!target) {
+                feedback.className = 'mt-2.5 text-xs text-red-400';
+                feedback.textContent = 'Please type a valid username.';
+                return;
+            }
+            if (target === appState.currentUser.username) {
+                feedback.className = 'mt-2.5 text-xs text-amber-400';
+                feedback.textContent = "You can't send a friend request to yourself!";
+                return;
+            }
+            if (appState.currentUser.friends.includes(target)) {
+                feedback.className = 'mt-2.5 text-xs text-emerald-400';
+                feedback.textContent = `@${target} is already in your friends list!`;
+                return;
+            }
+
+            const docId = `fr_${appState.currentUser.username}_to_${target}_${Date.now()}`;
+            const payload = {
+                docId,
+                type: 'friend_request',
+                fromUsername: appState.currentUser.username,
+                fromDisplayName: appState.currentUser.displayName,
+                fromAvatar: appState.currentUser.avatar,
+                status: 'pending',
+                createdAt: Date.now()
+            };
+
+            const allInbox = readJson(STORAGE_INBOX_KEY, {});
+            if (!allInbox[target]) allInbox[target] = [];
+            allInbox[target].push(payload);
+            writeJson(STORAGE_INBOX_KEY, allInbox);
+
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('vex_inbox').insert({
+                        id: docId,
+                        to_username: target,
+                        type: 'friend_request',
+                        title: 'New Friend Request',
+                        text: `${appState.currentUser.displayName} sent you a friend request.`,
+                        from_username: appState.currentUser.username,
+                        from_display_name: appState.currentUser.displayName,
+                        from_avatar: appState.currentUser.avatar,
+                        status: 'pending',
+                        created_at: Date.now()
+                    });
+                } catch (err) {}
+            }
+
+            input.value = '';
+            feedback.className = 'mt-2.5 text-xs text-emerald-400 font-semibold';
+            feedback.textContent = `✓ Friend request sent to @${target}! Their notification bell will ring immediately.`;
+            showToast('Request Sent', `Sent a friend request to @${target}.`);
+        }
+
+        function removePerson(targetUsername) {
+            if (!appState.currentUser) return;
+            appState.currentUser.friends = appState.currentUser.friends.filter(f => f !== targetUsername);
             persistCurrentUser();
-            closeModal('profile-card-modal');
-            renderFriendsSidebarList();
-            renderFriendsMainList();
-            renderRightRoster();
-            if (appState.activeView === 'chat' && appState.activeChatType === 'dm' && appState.activeDmTarget === username) {
+
+            const users = readJson(STORAGE_USERS_KEY, {});
+            if (users[targetUsername]) {
+                users[targetUsername].friends = (users[targetUsername].friends || []).filter(f => f !== appState.currentUser.username);
+                writeJson(STORAGE_USERS_KEY, users);
+            }
+
+            if (appState.activeDmUsername === targetUsername) {
                 openFriendsView('all');
             }
-            showToast('Person Removed', `@${username} was removed from your friends list.`);
+            renderDmFriendsList();
+            renderFriendsMainList();
+            renderRightRoster();
+            closeModal('profile-card-modal');
+            showToast('Person Removed', `@${targetUsername} has been removed from your friends & DMs.`);
         }
 
-        // ==================== FRIENDS & SIDEBAR RENDERING ====================
+        function openPersonProfile(username) {
+            const users = readJson(STORAGE_USERS_KEY, {});
+            const person = users[username] || {
+                username,
+                displayName: username === 'vex_ai' ? 'VEX AI Assistant' : username,
+                avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(username)}`,
+                bio: username === 'vex_ai' ? 'Built-in VEX CHAT AI Bot' : 'VEX CHAT Player'
+            };
+
+            document.getElementById('pcard-avatar').src = person.avatar;
+            document.getElementById('pcard-display').textContent = person.displayName;
+            document.getElementById('pcard-username').textContent = '@' + person.username;
+            document.getElementById('pcard-bio').textContent = person.bio || 'Playing on VEX CHAT';
+
+            const actions = document.getElementById('pcard-actions');
+            if (username === appState.currentUser.username) {
+                actions.innerHTML = `<button onclick="closeModal('profile-card-modal'); openUserSettingsModal();" class="w-full py-2 rounded-lg bg-[#FF5500] text-white text-xs font-bold cursor-pointer">Edit My Profile</button>`;
+            } else if (username === 'vex_ai') {
+                actions.innerHTML = `<button onclick="closeModal('profile-card-modal'); openDmChat('vex_ai');" class="w-full py-2 rounded-lg bg-[#FF5500] text-white text-xs font-bold cursor-pointer">Message VEX AI</button>`;
+            } else {
+                const isFriend = appState.currentUser.friends.includes(username);
+                actions.innerHTML = `
+                    <button onclick="closeModal('profile-card-modal'); openDmChat('${escapeHtml(username)}');" class="w-full py-2 rounded-lg bg-[#FF5500] hover:bg-[#FF6E26] text-white text-xs font-bold cursor-pointer">Send Direct Message</button>
+                    ${isFriend ? `<button onclick="removePerson('${escapeHtml(username)}')" class="w-full py-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold cursor-pointer">Remove Person / Unfriend</button>` : ''}
+                `;
+            }
+            document.getElementById('profile-card-modal').classList.remove('hidden');
+        }
+
+        // ==================== NAVIGATION & VIEW SWITCHING ====================
         function selectHomeView() {
             appState.activeServerId = null;
             document.getElementById('home-nav-btn').classList.add('active', 'bg-[#FF5500]');
-            document.getElementById('home-pill-indicator').classList.add('opacity-100', 'h-10');
+            document.getElementById('home-pill-indicator').style.height = '40px';
             document.getElementById('home-sidebar-content').classList.remove('hidden');
             document.getElementById('server-sidebar-content').classList.add('hidden');
             document.getElementById('sidebar-header').innerHTML = `
-                <button onclick="openFriendsView('all')" class="w-full text-left px-2.5 py-1.5 rounded bg-[#1E1F22] text-xs text-[#949BA4] hover:text-white transition truncate">
+                <button onclick="openFriendsView('all'); closeMobileSidebar();" class="w-full text-left px-2.5 py-1.5 rounded bg-[#1E1F22] text-xs text-[#949BA4] hover:text-white transition truncate">
                     Find or start a conversation
                 </button>
             `;
             renderServerRail();
-            openFriendsView(appState.friendsTab || 'online');
+            openFriendsView('online');
         }
 
         function openFriendsView(tab = 'online') {
             appState.activeView = 'friends';
             appState.friendsTab = tab;
+            appState.activeDmUsername = null;
+
             document.getElementById('view-friends').classList.remove('hidden');
             document.getElementById('view-chat').classList.add('hidden');
             document.getElementById('view-arcade').classList.add('hidden');
@@ -1454,10 +1559,9 @@
 
         function switchFriendsTab(tab) {
             appState.friendsTab = tab;
-            ['online', 'all', 'pending', 'add'].forEach(t => {
+            ['online', 'all', 'pending'].forEach(t => {
                 const btn = document.getElementById(`tab-btn-${t}`);
                 if (!btn) return;
-                if (t === 'add') return;
                 btn.className = t === tab
                     ? 'px-3 py-1 rounded-md text-xs font-semibold bg-[#3F4248] text-white cursor-pointer'
                     : 'px-3 py-1 rounded-md text-xs font-semibold text-[#B5BAC1] hover:bg-[#383A40] hover:text-white cursor-pointer flex items-center gap-1.5';
@@ -1466,108 +1570,132 @@
             renderFriendsMainList();
         }
 
-        function renderFriendsSidebarList() {
-            const listEl = document.getElementById('dm-friends-list');
-            if (!listEl || !appState.currentUser) return;
-            const friends = appState.currentUser.friends || [];
-            listEl.innerHTML = friends.map(f => `
-                <div class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[#B5BAC1] hover:bg-[#35373C] hover:text-white transition cursor-pointer ${appState.activeView === 'chat' && appState.activeDmTarget === f.username ? 'bg-[#35373C] text-white' : ''}" onclick="openDmChat('${escapeHtml(f.username)}')">
-                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div class="relative shrink-0">
-                            <img src="${escapeHtml(f.avatar)}" class="w-8 h-8 rounded-full object-cover bg-[#1E1F22]">
-                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#2B2D31]"></span>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-sm font-semibold truncate">${escapeHtml(f.displayName)}</div>
-                            <div class="text-[11px] text-[#949BA4] truncate">@${escapeHtml(f.username)}</div>
-                        </div>
-                    </div>
-                    <button type="button" onclick="event.stopPropagation(); removeFriend('${escapeHtml(f.username)}')" title="Remove Friend" class="opacity-0 group-hover:opacity-100 text-[#949BA4] hover:text-red-400 px-1 text-xs font-bold transition">✕</button>
-                </div>
-            `).join('');
-        }
-
         function renderFriendsMainList() {
             const container = document.getElementById('friends-list-container');
             if (!container || !appState.currentUser) return;
+            const users = readJson(STORAGE_USERS_KEY, {});
 
             if (appState.friendsTab === 'pending') {
-                if (!appState.pendingRequests.length) {
-                    container.innerHTML = `<div class="p-8 text-center text-xs text-[#949BA4]">No pending incoming friend requests. Click <strong class="text-white">Add Friend</strong> to invite someone!</div>`;
+                if (!appState.incomingRequests.length) {
+                    container.innerHTML = `<div class="text-center py-12 text-xs text-[#949BA4]">No pending incoming friend requests. Click <strong class="text-white">Add Friend</strong> to send one!</div>`;
                     return;
                 }
-                container.innerHTML = appState.pendingRequests.map(req => `
+                container.innerHTML = appState.incomingRequests.map(req => `
                     <div class="flex items-center justify-between p-3 rounded-xl bg-[#2B2D31] border border-white/5">
-                        <div class="flex items-center gap-3">
-                            <img src="${escapeHtml(req.fromAvatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + req.fromUsername)}" class="w-10 h-10 rounded-full object-cover">
-                            <div>
-                                <div class="text-sm font-bold text-white">${escapeHtml(req.fromDisplayName)}</div>
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${escapeHtml(req.fromAvatar)}" class="w-10 h-10 rounded-full object-cover bg-[#1E1F22]">
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold text-white truncate">${escapeHtml(req.fromDisplayName)}</div>
                                 <div class="text-xs text-[#949BA4]">Incoming Friend Request • @${escapeHtml(req.fromUsername)}</div>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="acceptFriendRequest('${escapeHtml(req.docId)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Accept</button>
-                            <button onclick="declineFriendRequest('${escapeHtml(req.docId)}')" class="px-3 py-1.5 rounded-lg bg-[#383A40] hover:bg-red-500 text-white text-xs font-bold cursor-pointer">Ignore</button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="acceptFriendRequest('${escapeHtml(req.docId)}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Accept</button>
+                            <button onclick="declineFriendRequest('${escapeHtml(req.docId)}')" class="px-3 py-1.5 rounded-lg bg-[#383A40] hover:bg-red-500/20 text-[#B5BAC1] hover:text-red-300 text-xs font-semibold cursor-pointer">Ignore</button>
                         </div>
                     </div>
                 `).join('');
                 return;
             }
 
-            const friends = appState.currentUser.friends || [];
-            if (!friends.length) {
+            const friendUsernames = appState.currentUser.friends || [];
+            if (!friendUsernames.length) {
                 container.innerHTML = `
-                    <div class="p-10 text-center max-w-md mx-auto">
+                    <div class="text-center py-12 max-w-sm mx-auto">
                         <div class="text-3xl mb-2">👋</div>
-                        <h3 class="text-sm font-bold text-white mb-1">No friends added yet</h3>
-                        <p class="text-xs text-[#949BA4] mb-4">Click <strong class="text-[#FF6E26]">Add Friend</strong> above and enter a username like <span class="font-mono text-white">landon</span>, or chat with <strong class="text-white">VEX AI</strong> in Direct Messages!</p>
-                        <button onclick="openDmChat('vex_ai')" class="px-4 py-2 rounded-lg bg-[#FF5500] hover:bg-[#FF6E26] text-white text-xs font-bold cursor-pointer">Chat with VEX AI</button>
+                        <div class="text-sm font-bold text-white mb-1">No friends added yet</div>
+                        <p class="text-xs text-[#949BA4] mb-4">Add a friend by username (like <span class="text-white font-mono">landon</span>) or chat with <span class="text-[#FF6E26] font-semibold">VEX AI</span> in Direct Messages.</p>
+                        <button onclick="switchFriendsTab('add')" class="px-4 py-2 rounded-lg bg-[#FF5500] text-white text-xs font-bold cursor-pointer">Add a Friend</button>
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = friends.map(f => `
-                <div class="flex items-center justify-between p-3 rounded-xl bg-[#2B2D31]/70 hover:bg-[#2B2D31] border border-white/5 transition">
-                    <div onclick="openProfileCard('${escapeHtml(f.username)}')" class="flex items-center gap-3 cursor-pointer">
-                        <div class="relative">
-                            <img src="${escapeHtml(f.avatar)}" class="w-10 h-10 rounded-full object-cover">
-                            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#2B2D31]"></span>
+            container.innerHTML = friendUsernames.map(uname => {
+                const u = users[uname] || {
+                    username: uname,
+                    displayName: uname,
+                    avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(uname)}`,
+                    bio: 'Online on VEX CHAT'
+                };
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-[#2B2D31]/70 hover:bg-[#2B2D31] border border-white/5 transition">
+                        <div onclick="openPersonProfile('${escapeHtml(uname)}')" class="flex items-center gap-3 min-w-0 cursor-pointer">
+                            <div class="relative shrink-0">
+                                <img src="${escapeHtml(u.avatar)}" class="w-10 h-10 rounded-full object-cover bg-[#1E1F22]">
+                                <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#2B2D31]"></span>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold text-white truncate">${escapeHtml(u.displayName)}</div>
+                                <div class="text-xs text-[#949BA4] truncate">@${escapeHtml(uname)} • ${escapeHtml(u.bio || 'Online')}</div>
+                            </div>
                         </div>
-                        <div>
-                            <div class="text-sm font-bold text-white">${escapeHtml(f.displayName)}</div>
-                            <div class="text-xs text-emerald-400">Online • @${escapeHtml(f.username)}</div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="openDmChat('${escapeHtml(uname)}')" title="Message" class="px-3 py-1.5 rounded-lg bg-[#383A40] hover:bg-[#FF5500] text-white text-xs font-semibold transition cursor-pointer">Message</button>
+                            <button onclick="removePerson('${escapeHtml(uname)}')" title="Remove Person" class="p-2 rounded-lg bg-[#383A40] hover:bg-red-500/20 text-[#949BA4] hover:text-red-400 transition cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
+                            </button>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="openDmChat('${escapeHtml(f.username)}')" class="px-3 py-1.5 rounded-lg bg-[#383A40] hover:bg-[#FF5500] text-white text-xs font-bold transition cursor-pointer">Message</button>
-                        <button onclick="removeFriend('${escapeHtml(f.username)}')" class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-xs font-bold transition cursor-pointer">Remove</button>
+                `;
+            }).join('');
+        }
+
+        function renderDmFriendsList() {
+            const container = document.getElementById('dm-friends-list');
+            if (!container || !appState.currentUser) return;
+            const users = readJson(STORAGE_USERS_KEY, {});
+            const friends = appState.currentUser.friends || [];
+
+            container.innerHTML = friends.map(uname => {
+                const u = users[uname] || {
+                    username: uname,
+                    displayName: uname,
+                    avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(uname)}`
+                };
+                return `
+                    <div class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[#B5BAC1] hover:bg-[#35373C] hover:text-white transition">
+                        <button onclick="openDmChat('${escapeHtml(uname)}'); closeMobileSidebar();" class="flex items-center gap-2.5 flex-1 min-w-0 text-left cursor-pointer">
+                            <div class="relative shrink-0">
+                                <img src="${escapeHtml(u.avatar)}" class="w-8 h-8 rounded-full object-cover bg-[#1E1F22]">
+                                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#2B2D31]"></span>
+                            </div>
+                            <span class="text-sm font-medium truncate">${escapeHtml(u.displayName)}</span>
+                        </button>
+                        <button onclick="removePerson('${escapeHtml(uname)}')" title="Remove Person" class="opacity-0 group-hover:opacity-100 text-[#949BA4] hover:text-red-400 text-xs px-1.5 cursor-pointer">✕</button>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function renderRightRoster() {
-            const rosterEl = document.getElementById('right-roster-list');
-            if (!rosterEl || !appState.currentUser) return;
-            const friends = appState.currentUser.friends || [];
+            const list = document.getElementById('right-roster-list');
+            if (!list || !appState.currentUser) return;
+            const users = readJson(STORAGE_USERS_KEY, {});
             const members = [
-                { username: 'vex_ai', displayName: 'VEX AI', avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=VexAI', isBot: true },
-                { username: appState.currentUser.username, displayName: appState.currentUser.displayName + ' (You)', avatar: appState.currentUser.avatar },
-                ...friends
+                appState.currentUser,
+                {
+                    username: 'vex_ai',
+                    displayName: 'VEX AI',
+                    avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=VexAI',
+                    bio: 'Online • AI Assistant'
+                },
+                ...(appState.currentUser.friends || []).map(uname => users[uname] || {
+                    username: uname,
+                    displayName: uname,
+                    avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(uname)}`,
+                    bio: 'Online'
+                })
             ];
 
-            rosterEl.innerHTML = members.map(m => `
-                <div onclick="openProfileCard('${escapeHtml(m.username)}')" class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#35373C] cursor-pointer transition">
+            list.innerHTML = members.map(m => `
+                <div onclick="openPersonProfile('${escapeHtml(m.username)}')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#35373C] cursor-pointer transition">
                     <div class="relative shrink-0">
                         <img src="${escapeHtml(m.avatar)}" class="w-8 h-8 rounded-full object-cover bg-[#1E1F22]">
                         <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#2B2D31]"></span>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <div class="text-xs font-semibold text-white truncate flex items-center gap-1">
-                            ${escapeHtml(m.displayName)}
-                            ${m.isBot ? '<span class="px-1 rounded bg-[#FF5500] text-[9px] font-extrabold text-white">BOT</span>' : ''}
-                        </div>
+                        <div class="text-xs font-bold text-white truncate">${escapeHtml(m.displayName)}</div>
                         <div class="text-[10px] text-[#949BA4] truncate">@${escapeHtml(m.username)}</div>
                     </div>
                 </div>
@@ -1575,64 +1703,35 @@
         }
 
         function toggleRightRoster() {
-            document.getElementById('right-roster-sidebar').classList.toggle('lg:flex');
-        }
-
-        function openProfileCard(username) {
-            if (!appState.currentUser) return;
-            let person = null;
-            if (username === 'vex_ai') {
-                person = { username: 'vex_ai', displayName: 'VEX AI', avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=VexAI', bio: 'Built-in VEX Assistant for math, code, and arcade tips.' };
-            } else if (username === appState.currentUser.username) {
-                person = appState.currentUser;
-            } else {
-                person = (appState.currentUser.friends || []).find(f => f.username === username) || {
-                    username,
-                    displayName: username,
-                    avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
-                    bio: 'VEX CHAT Member'
-                };
-            }
-
-            document.getElementById('pcard-avatar').src = person.avatar;
-            document.getElementById('pcard-display').textContent = person.displayName;
-            document.getElementById('pcard-username').textContent = `@${person.username}`;
-            document.getElementById('pcard-bio').textContent = person.bio || 'VEX CHAT Member';
-
-            const actionsEl = document.getElementById('pcard-actions');
-            if (username === appState.currentUser.username) {
-                actionsEl.innerHTML = `<button onclick="closeModal('profile-card-modal'); openUserSettingsModal();" class="w-full py-2 rounded-lg bg-[#FF5500] text-white text-xs font-bold cursor-pointer">Edit My Profile</button>`;
-            } else if (username === 'vex_ai') {
-                actionsEl.innerHTML = `<button onclick="closeModal('profile-card-modal'); openDmChat('vex_ai');" class="w-full py-2 rounded-lg bg-[#FF5500] text-white text-xs font-bold cursor-pointer">Message VEX AI</button>`;
-            } else {
-                const isFriend = (appState.currentUser.friends || []).some(f => f.username === username);
-                actionsEl.innerHTML = `
-                    <button onclick="closeModal('profile-card-modal'); openDmChat('${escapeHtml(username)}');" class="w-full py-2 rounded-lg bg-[#FF5500] hover:bg-[#FF6E26] text-white text-xs font-bold cursor-pointer">Send Direct Message</button>
-                    ${isFriend ? `<button onclick="removeFriend('${escapeHtml(username)}')" class="w-full py-2 rounded-lg bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white text-xs font-bold cursor-pointer">Remove Person</button>` : ''}
-                `;
-            }
-
-            document.getElementById('profile-card-modal').classList.remove('hidden');
+            const aside = document.getElementById('right-roster-sidebar');
+            if (aside) aside.classList.toggle('hidden');
         }
 
         // ==================== SERVERS & CHANNELS ====================
-        function loadServersState() {
-            const saved = readJson(STORAGE_SERVERS_KEY, null);
-            if (saved && Array.isArray(saved) && saved.length) {
-                appState.servers = saved;
+        function ensureDefaultServers() {
+            const servers = readJson(STORAGE_SERVERS_KEY, []);
+            if (!servers.length) {
+                servers.push({
+                    id: 'vex_hub',
+                    name: 'VEX Official Lounge',
+                    icon: 'VEX',
+                    channels: ['general', 'minecraft-1-8', 'clips-and-memes']
+                });
+                writeJson(STORAGE_SERVERS_KEY, servers);
             }
         }
 
         function renderServerRail() {
             const rail = document.getElementById('server-rail-list');
             if (!rail) return;
-            rail.innerHTML = appState.servers.map(srv => {
-                const active = appState.activeServerId === srv.id;
+            const servers = readJson(STORAGE_SERVERS_KEY, []);
+            rail.innerHTML = servers.map(srv => {
+                const isActive = appState.activeServerId === srv.id;
                 return `
                     <div class="relative flex items-center justify-center w-full">
-                        <div class="server-indicator ${active ? 'h-10 opacity-100' : 'h-0 opacity-0'}"></div>
-                        <button onclick="selectServer('${escapeHtml(srv.id)}')" title="${escapeHtml(srv.name)}" class="server-pill ${active ? 'active bg-[#FF5500] text-white' : 'bg-[#313338] hover:bg-[#FF5500] text-[#B5BAC1] hover:text-white'} w-12 h-12 font-extrabold text-sm flex items-center justify-center transition cursor-pointer">
-                            ${escapeHtml((srv.name || 'S').slice(0, 2).toUpperCase())}
+                        <div class="server-indicator ${isActive ? 'h-10 opacity-100' : 'h-0 opacity-0'}"></div>
+                        <button onclick="selectServer('${escapeHtml(srv.id)}')" title="${escapeHtml(srv.name)}" class="server-pill ${isActive ? 'active bg-[#FF5500] text-white' : 'bg-[#2B2D31] text-[#B5BAC1] hover:bg-[#FF5500] hover:text-white'} w-12 h-12 font-extrabold text-xs flex items-center justify-center cursor-pointer">
+                            ${escapeHtml(srv.icon || srv.name.slice(0, 3).toUpperCase())}
                         </button>
                     </div>
                 `;
@@ -1640,34 +1739,35 @@
         }
 
         function selectServer(serverId) {
-            const srv = appState.servers.find(s => s.id === serverId);
+            const servers = readJson(STORAGE_SERVERS_KEY, []);
+            const srv = servers.find(s => s.id === serverId);
             if (!srv) return;
-            appState.activeServerId = serverId;
+
+            appState.activeServerId = srv.id;
+            appState.activeChannelId = srv.channels[0] || 'general';
+            appState.activeDmUsername = null;
+
             document.getElementById('home-nav-btn').classList.remove('active', 'bg-[#FF5500]');
-            document.getElementById('home-nav-btn').classList.add('bg-[#313338]');
-            document.getElementById('home-pill-indicator').classList.remove('opacity-100', 'h-10');
+            document.getElementById('home-pill-indicator').style.height = '0px';
             document.getElementById('home-sidebar-content').classList.add('hidden');
             document.getElementById('server-sidebar-content').classList.remove('hidden');
 
             document.getElementById('sidebar-header').innerHTML = `
                 <span class="font-extrabold text-sm text-white truncate">${escapeHtml(srv.name)}</span>
-                <button onclick="createQuickChannel('${escapeHtml(srv.id)}')" title="Add Channel" class="text-[#B5BAC1] hover:text-white font-bold text-base">+</button>
             `;
 
-            const channelsHtml = srv.channels.map(ch => `
-                <button onclick="openChannelChat('${escapeHtml(srv.id)}', '${escapeHtml(ch.id)}')" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm font-medium ${appState.activeChatType === 'channel' && appState.activeChannelId === ch.id ? 'bg-[#35373C] text-white' : 'text-[#949BA4] hover:bg-[#35373C] hover:text-white'} transition cursor-pointer">
-                    <span class="text-[#949BA4] font-bold">#</span>
-                    <span class="truncate">${escapeHtml(ch.name)}</span>
-                </button>
-            `).join('');
-
             document.getElementById('server-sidebar-content').innerHTML = `
-                <div class="text-[11px] font-bold uppercase tracking-wider text-[#949BA4] px-2 mb-1">Text Channels</div>
-                ${channelsHtml}
+                <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-[#949BA4]">Text Channels</div>
+                ${srv.channels.map(ch => `
+                    <button onclick="openChannelChat('${escapeHtml(srv.id)}', '${escapeHtml(ch)}'); closeMobileSidebar();" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm font-medium ${appState.activeChannelId === ch ? 'bg-[#35373C] text-white' : 'text-[#949BA4] hover:bg-[#35373C] hover:text-white'} cursor-pointer">
+                        <span class="text-[#949BA4] font-bold">#</span>
+                        <span class="truncate">${escapeHtml(ch)}</span>
+                    </button>
+                `).join('')}
             `;
 
             renderServerRail();
-            openChannelChat(srv.id, srv.channels[0]?.id || 'general');
+            openChannelChat(srv.id, appState.activeChannelId);
         }
 
         function openCreateServerModal() {
@@ -1676,214 +1776,186 @@
 
         function handleCreateServer(e) {
             e.preventDefault();
-            const inp = document.getElementById('new-server-name');
-            const name = inp.value.trim();
+            const nameInput = document.getElementById('new-server-name');
+            const name = nameInput.value.trim();
             if (!name) return;
+
+            const servers = readJson(STORAGE_SERVERS_KEY, []);
             const newSrv = {
                 id: 'srv_' + Date.now(),
                 name,
-                owner: appState.currentUser?.username || 'user',
-                channels: [
-                    { id: 'general', name: 'general' },
-                    { id: 'voice-text', name: 'game-chat' }
-                ]
+                icon: name.slice(0, 3).toUpperCase(),
+                channels: ['general', 'gaming']
             };
-            appState.servers.push(newSrv);
-            writeJson(STORAGE_SERVERS_KEY, appState.servers);
-            inp.value = '';
+            servers.push(newSrv);
+            writeJson(STORAGE_SERVERS_KEY, servers);
+            nameInput.value = '';
             closeModal('create-server-modal');
+            renderServerRail();
             selectServer(newSrv.id);
-            showToast('Server Created', `${name} is ready for chatting!`);
+            showToast('Server Created!', `${name} is ready for chat.`);
         }
 
-        function createQuickChannel(serverId) {
-            const srv = appState.servers.find(s => s.id === serverId);
-            if (!srv) return;
-            const chName = `channel-${srv.channels.length + 1}`;
-            srv.channels.push({ id: chName, name: chName });
-            writeJson(STORAGE_SERVERS_KEY, appState.servers);
-            selectServer(serverId);
-        }
-
-        // ==================== REAL-TIME & CROSS-TAB CHAT ====================
+        // ==================== REAL-TIME CHAT & VEX AI ====================
         function getRoomId() {
-            if (appState.activeChatType === 'channel') {
-                return `srv_${appState.activeServerId}_${appState.activeChannelId}`;
+            if (appState.activeDmUsername) {
+                const pair = [appState.currentUser.username, appState.activeDmUsername].sort();
+                return `dm_${pair[0]}_${pair[1]}`;
             }
-            if (appState.activeDmTarget === 'vex_ai') {
-                return `dm_${appState.currentUser.username}_vex_ai`;
-            }
-            const pair = [appState.currentUser.username, appState.activeDmTarget].sort();
-            return `dm_${pair[0]}_${pair[1]}`;
+            return `srv_${appState.activeServerId}_${appState.activeChannelId}`;
         }
 
         function openDmChat(targetUsername) {
             appState.activeView = 'chat';
-            appState.activeChatType = 'dm';
-            appState.activeDmTarget = targetUsername;
-            cancelReply();
+            appState.activeDmUsername = targetUsername;
+            appState.activeServerId = null;
 
             document.getElementById('view-friends').classList.add('hidden');
             document.getElementById('view-arcade').classList.add('hidden');
             document.getElementById('view-chat').classList.remove('hidden');
 
-            let titleText = `@${targetUsername}`;
-            if (targetUsername === 'vex_ai') {
-                titleText = 'VEX AI (Assistant)';
-            } else {
-                const f = (appState.currentUser?.friends || []).find(item => item.username === targetUsername);
-                if (f) titleText = `${f.displayName} (@${f.username})`;
-            }
+            const users = readJson(STORAGE_USERS_KEY, {});
+            const label = targetUsername === 'vex_ai' ? 'VEX AI (Assistant)' : (users[targetUsername]?.displayName || targetUsername);
 
             document.getElementById('top-header-left').innerHTML = `
-                <span class="font-bold text-white text-sm flex items-center gap-2 truncate">
-                    <span class="text-[#949BA4] font-extrabold">@</span>
-                    <span>${escapeHtml(titleText)}</span>
-                </span>
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[#949BA4] font-bold text-lg">@</span>
+                    <span class="font-bold text-white text-sm">${escapeHtml(label)}</span>
+                    ${targetUsername !== 'vex_ai' ? `<button onclick="openPersonProfile('${escapeHtml(targetUsername)}')" class="text-[11px] px-2 py-0.5 rounded bg-[#2B2D31] hover:bg-[#383A40] text-[#B5BAC1] cursor-pointer">Profile</button>` : ''}
+                </div>
             `;
-            document.getElementById('chat-message-input').placeholder = `Message ${titleText}...`;
-            renderFriendsSidebarList();
-            bindActiveChatListener();
+            document.getElementById('chat-message-input').placeholder = `Message @${label}`;
+
+            const roomId = getRoomId();
+            if (targetUsername === 'vex_ai') {
+                const allMsgs = readJson(STORAGE_MESSAGES_KEY, {});
+                if (!allMsgs[roomId] || !allMsgs[roomId].length) {
+                    allMsgs[roomId] = [{
+                        id: 'welcome_ai',
+                        senderUsername: 'vex_ai',
+                        senderDisplay: 'VEX AI',
+                        senderAvatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=VexAI',
+                        text: `Hey ${appState.currentUser.displayName}! I'm VEX AI. Ask me math equations, coding help, or Minecraft 1.8 tips anytime!`,
+                        ts: Date.now()
+                    }];
+                    writeJson(STORAGE_MESSAGES_KEY, allMsgs);
+                }
+            }
+
+            subscribeToRoom(roomId);
+            renderRoomMessages(roomId);
         }
 
         function openChannelChat(serverId, channelId) {
             appState.activeView = 'chat';
-            appState.activeChatType = 'channel';
             appState.activeServerId = serverId;
             appState.activeChannelId = channelId;
-            cancelReply();
+            appState.activeDmUsername = null;
 
             document.getElementById('view-friends').classList.add('hidden');
             document.getElementById('view-arcade').classList.add('hidden');
             document.getElementById('view-chat').classList.remove('hidden');
 
             document.getElementById('top-header-left').innerHTML = `
-                <span class="font-bold text-white text-sm flex items-center gap-2 truncate">
-                    <span class="text-[#949BA4] font-extrabold">#</span>
-                    <span>${escapeHtml(channelId)}</span>
-                </span>
+                <div class="flex items-center gap-2">
+                    <span class="text-[#949BA4] font-bold text-lg">#</span>
+                    <span class="font-bold text-white text-sm">${escapeHtml(channelId)}</span>
+                </div>
             `;
-            document.getElementById('chat-message-input').placeholder = `Message #${channelId}...`;
-            bindActiveChatListener();
-        }
+            document.getElementById('chat-message-input').placeholder = `Message #${channelId}`;
 
-        async function bindActiveChatListener() {
             const roomId = getRoomId();
+            subscribeToRoom(roomId);
             renderRoomMessages(roomId);
-
-            if (supabaseClient) {
-                try {
-                    const { data } = await supabaseClient
-                        .from('vex_messages')
-                        .select('*')
-                        .eq('room_id', roomId)
-                        .order('ts', { ascending: true });
-
-                    if (Array.isArray(data)) {
-                        const mapped = data.map(mapSbMsgRow);
-                        const allMsgs = readJson(STORAGE_MESSAGES_KEY, {});
-                        allMsgs[roomId] = mapped;
-                        writeJson(STORAGE_MESSAGES_KEY, allMsgs);
-                        renderRoomMessages(roomId);
-                    }
-
-                    if (sbChatChannel) supabaseClient.removeChannel(sbChatChannel);
-                    sbChatChannel = supabaseClient
-                        .channel(`room_${roomId}`)
-                        .on('postgres_changes', {
-                            event: '*',
-                            schema: 'public',
-                            table: 'vex_messages',
-                            filter: `room_id=eq.${roomId}`
-                        }, async () => {
-                            const { data: fresh } = await supabaseClient
-                                .from('vex_messages')
-                                .select('*')
-                                .eq('room_id', roomId)
-                                .order('ts', { ascending: true });
-                            if (Array.isArray(fresh)) {
-                                const allMsgs = readJson(STORAGE_MESSAGES_KEY, {});
-                                allMsgs[roomId] = fresh.map(mapSbMsgRow);
-                                writeJson(STORAGE_MESSAGES_KEY, allMsgs);
-                                renderRoomMessages(roomId);
-                            }
-                        })
-                        .subscribe();
-                } catch (e) {}
-            }
         }
 
         function mapSbMsgRow(row) {
-            // Also keep friend profile displayName & avatar fresh from incoming chat messages
-            if (row.sender_username && appState.currentUser && row.sender_username !== appState.currentUser.username) {
-                applyFriendProfileUpdate(row.sender_username, row.sender_display, row.sender_avatar, null);
-            }
             return {
                 id: row.id,
                 senderUsername: row.sender_username,
                 senderDisplay: row.sender_display || row.sender_username,
-                senderAvatar: row.sender_avatar || '',
+                senderAvatar: row.sender_avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(row.sender_username || 'vex')}`,
                 text: row.text,
                 replyTo: row.reply_to || null,
                 ts: Number(row.ts) || Date.now()
             };
         }
 
+        async function subscribeToRoom(roomId) {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('vex_messages')
+                    .select('*')
+                    .eq('room_id', roomId);
+
+                if (!error && Array.isArray(data)) {
+                    const allMsgs = readJson(STORAGE_MESSAGES_KEY, {});
+                    allMsgs[roomId] = data.map(mapSbMsgRow).sort((a, b) => a.ts - b.ts);
+                    writeJson(STORAGE_MESSAGES_KEY, allMsgs);
+                    renderRoomMessages(roomId);
+                }
+
+                if (sbChatChannel) supabaseClient.removeChannel(sbChatChannel);
+                sbChatChannel = supabaseClient
+                    .channel(`room_${roomId}`)
+                    .on('postgres_changes', {
+                        event: 'INSERT',
+                        schema: 'public',
+                        table: 'vex_messages',
+                        filter: `room_id=eq.${roomId}`
+                    }, (payload) => {
+                        if (!payload.new) return;
+                        const incoming = mapSbMsgRow(payload.new);
+                        const allMsgs = readJson(STORAGE_MESSAGES_KEY, {});
+                        const list = allMsgs[roomId] || [];
+                        if (!list.some(m => m.id === incoming.id)) {
+                            list.push(incoming);
+                            allMsgs[roomId] = list;
+                            writeJson(STORAGE_MESSAGES_KEY, allMsgs);
+                            if (getRoomId() === roomId) renderRoomMessages(roomId);
+                        }
+                    })
+                    .subscribe();
+            } catch (e) {}
+        }
+
         function renderRoomMessages(roomId) {
             const stream = document.getElementById('chat-messages-stream');
             if (!stream) return;
             const allMsgs = readJson(STORAGE_MESSAGES_KEY, {});
-            let msgs = allMsgs[roomId] || [];
-
-            if (!msgs.length && appState.activeDmTarget === 'vex_ai' && appState.activeChatType === 'dm') {
-                msgs = [{
-                    id: 'welcome_ai',
-                    senderUsername: 'vex_ai',
-                    senderDisplay: 'VEX AI',
-                    senderAvatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=VexAI',
-                    text: 'Hey! I am VEX AI. Ask me math equations (like 24 * 18), JavaScript code help, or launch Minecraft 1.8 in VEX Arcade!',
-                    ts: Date.now()
-                }];
-            }
+            const msgs = allMsgs[roomId] || [];
 
             if (!msgs.length) {
-                stream.innerHTML = `
-                    <div class="py-10 text-center text-xs text-[#949BA4]">
-                        This is the beginning of your conversation. Say hello!
-                    </div>
-                `;
+                stream.innerHTML = `<div class="text-center py-12 text-xs text-[#949BA4]">This is the very beginning of this conversation. Say hello! 👋</div>`;
                 return;
             }
 
             stream.innerHTML = msgs.map(m => {
-                const timeStr = new Date(m.ts || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                const isMine = m.senderUsername === appState.currentUser?.username;
+                const timeStr = new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 return `
                     <div class="chat-msg-row group relative flex items-start gap-3 px-2 py-1.5 rounded-lg">
-                        <img onclick="openProfileCard('${escapeHtml(m.senderUsername)}')" src="${escapeHtml(m.senderAvatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + m.senderUsername)}" class="w-9 h-9 rounded-full object-cover bg-[#1E1F22] shrink-0 cursor-pointer mt-0.5">
+                        <img onclick="openPersonProfile('${escapeHtml(m.senderUsername)}')" src="${escapeHtml(m.senderAvatar)}" class="w-9 h-9 rounded-full object-cover bg-[#1E1F22] shrink-0 cursor-pointer">
                         <div class="flex-1 min-w-0">
-                            ${m.replyTo ? `<div class="text-[11px] text-[#949BA4] mb-0.5 flex items-center gap-1"><span>↩</span> Replying to <strong class="text-white">@${escapeHtml(m.replyTo)}</strong></div>` : ''}
+                            ${m.replyTo ? `<div class="text-[11px] text-[#949BA4] mb-0.5">↳ Replying to <span class="text-white font-semibold">${escapeHtml(m.replyTo)}</span></div>` : ''}
                             <div class="flex items-baseline gap-2">
-                                <span onclick="openProfileCard('${escapeHtml(m.senderUsername)}')" class="text-sm font-bold text-white hover:underline cursor-pointer">${escapeHtml(m.senderDisplay || m.senderUsername)}</span>
-                                ${m.senderUsername === 'vex_ai' ? '<span class="px-1 rounded bg-[#FF5500] text-[9px] font-extrabold text-white">BOT</span>' : ''}
-                                <span class="text-[10px] text-[#949BA4]">${timeStr}</span>
+                                <span onclick="openPersonProfile('${escapeHtml(m.senderUsername)}')" class="text-sm font-bold text-white hover:underline cursor-pointer">${escapeHtml(m.senderDisplay)}</span>
+                                <span class="text-[10px] text-[#949BA4]">${escapeHtml(timeStr)}</span>
                             </div>
-                            <div class="text-sm text-[#DBDEE1] whitespace-pre-wrap break-words mt-0.5">${escapeHtml(m.text)}</div>
+                            <p class="text-sm text-[#DBDEE1] break-words leading-relaxed">${escapeHtml(m.text)}</p>
                         </div>
-                        <div class="msg-actions opacity-0 pointer-events-none absolute right-2 -top-2 bg-[#232428] border border-white/10 rounded-lg flex items-center shadow-lg overflow-hidden">
-                            <button onclick="startReply('${escapeHtml(m.senderUsername)}')" title="Reply" class="px-2 py-1 text-xs text-[#B5BAC1] hover:text-white hover:bg-[#383A40] cursor-pointer">↩</button>
-                            ${isMine ? `<button onclick="deleteMessage('${escapeHtml(roomId)}', '${escapeHtml(m.id)}')" title="Delete" class="px-2 py-1 text-xs text-red-400 hover:bg-red-500 hover:text-white cursor-pointer">🗑</button>` : ''}
+                        <div class="msg-actions opacity-0 pointer-events-none transition flex items-center gap-1 bg-[#232428] border border-white/10 rounded-lg px-1.5 py-0.5">
+                            <button onclick="setReplyTarget('${escapeHtml(m.senderUsername)}')" class="text-[11px] text-[#B5BAC1] hover:text-white px-1 cursor-pointer">Reply</button>
                         </div>
                     </div>
                 `;
             }).join('');
-
             stream.scrollTop = stream.scrollHeight;
         }
 
-        function startReply(username) {
-            appState.replyingTo = username;
-            document.getElementById('reply-target-user').textContent = `@${username}`;
+        function setReplyTarget(username) {
+            appState.replyingTo = '@' + username;
+            document.getElementById('reply-target-user').textContent = appState.replyingTo;
             document.getElementById('reply-preview-bar').classList.remove('hidden');
             document.getElementById('chat-message-input').focus();
         }
@@ -1898,45 +1970,43 @@
         }
 
         function insertEmoji(emoji) {
-            const inp = document.getElementById('chat-message-input');
-            inp.value += emoji;
-            inp.focus();
+            const input = document.getElementById('chat-message-input');
+            input.value += emoji;
             document.getElementById('emoji-picker-popover').classList.add('hidden');
+            input.focus();
         }
 
         async function handleSendMessage(e) {
             e.preventDefault();
-            const inp = document.getElementById('chat-message-input');
-            const text = inp.value.trim();
-            if (!text || !appState.currentUser) return;
+            if (!appState.currentUser) return;
+            const input = document.getElementById('chat-message-input');
+            const text = input.value.trim();
+            if (!text) return;
 
             const roomId = getRoomId();
-            const msgId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
             const msgObj = {
-                id: msgId,
+                id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                 senderUsername: appState.currentUser.username,
                 senderDisplay: appState.currentUser.displayName,
                 senderAvatar: appState.currentUser.avatar,
                 text,
-                replyTo: appState.replyingTo || null,
+                replyTo: appState.replyingTo,
                 ts: Date.now()
             };
 
-            inp.value = '';
-            cancelReply();
-
-            // Save locally
             const allMsgs = readJson(STORAGE_MESSAGES_KEY, {});
             if (!allMsgs[roomId]) allMsgs[roomId] = [];
             allMsgs[roomId].push(msgObj);
             writeJson(STORAGE_MESSAGES_KEY, allMsgs);
+
+            input.value = '';
+            cancelReply();
             renderRoomMessages(roomId);
 
-            // Sync to Supabase if connected
             if (supabaseClient) {
                 try {
                     await supabaseClient.from('vex_messages').insert({
-                        id: msgId,
+                        id: msgObj.id,
                         room_id: roomId,
                         sender_username: msgObj.senderUsername,
                         sender_display: msgObj.senderDisplay,
@@ -1945,106 +2015,92 @@
                         reply_to: msgObj.replyTo,
                         ts: msgObj.ts
                     });
+
+                    if (appState.activeDmUsername && appState.activeDmUsername !== 'vex_ai') {
+                        const alertId = `dm_alert_${Date.now()}`;
+                        await supabaseClient.from('vex_inbox').insert({
+                            id: alertId,
+                            to_username: appState.activeDmUsername,
+                            type: 'dm_message',
+                            title: `New DM from ${appState.currentUser.displayName}`,
+                            text: text.slice(0, 90),
+                            from_username: appState.currentUser.username,
+                            from_display_name: appState.currentUser.displayName,
+                            from_avatar: appState.currentUser.avatar,
+                            status: 'pending',
+                            created_at: Date.now()
+                        });
+                    }
                 } catch (err) {}
             }
 
-            // VEX AI auto-reply if chatting with VEX AI
-            if (appState.activeChatType === 'dm' && appState.activeDmTarget === 'vex_ai') {
-                setTimeout(() => {
-                    const replyText = generateVexAiReply(text);
-                    const aiMsg = {
-                        id: `ai_${Date.now()}`,
-                        senderUsername: 'vex_ai',
-                        senderDisplay: 'VEX AI',
-                        senderAvatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=VexAI',
-                        text: replyText,
-                        replyTo: appState.currentUser.username,
-                        ts: Date.now()
-                    };
-                    const updated = readJson(STORAGE_MESSAGES_KEY, {});
-                    if (!updated[roomId]) updated[roomId] = [];
-                    updated[roomId].push(aiMsg);
-                    writeJson(STORAGE_MESSAGES_KEY, updated);
-                    renderRoomMessages(roomId);
-                }, 400);
+            if (appState.activeDmUsername === 'vex_ai') {
+                setTimeout(() => generateVexAiReply(roomId, text), 450);
             }
         }
 
-        async function deleteMessage(roomId, msgId) {
+        function generateVexAiReply(roomId, prompt) {
+            const lower = prompt.toLowerCase();
+            let reply = "I'm here! Ask me a math calculation, coding question, or launch Minecraft 1.8 in VEX Arcade.";
+
+            const mathMatch = lower.match(/^[\d\s+\-*/().]+$/);
+            if (mathMatch) {
+                try {
+                    const ans = Function(`"use strict"; return (${mathMatch[0]})`)();
+                    reply = `🧮 Result: **${ans}**`;
+                } catch (e) {}
+            } else if (lower.includes('minecraft') || lower.includes('1.8')) {
+                reply = '⛏️ Click **VEX Arcade** on the left sidebar to launch our built-in Three.js 3D Minecraft 1.8 Voxel Engine or MC 1.8.8 portal!';
+            } else if (lower.includes('friend') || lower.includes('bell')) {
+                reply = '🔔 To add a friend, open **Friends → Add Friend**, type their username, and hit Send—their notification bell will ring live!';
+            }
+
             const allMsgs = readJson(STORAGE_MESSAGES_KEY, {});
-            if (allMsgs[roomId]) {
-                allMsgs[roomId] = allMsgs[roomId].filter(m => m.id !== msgId);
-                writeJson(STORAGE_MESSAGES_KEY, allMsgs);
-                renderRoomMessages(roomId);
-            }
-            if (supabaseClient) {
-                try {
-                    await supabaseClient.from('vex_messages').delete().eq('id', msgId);
-                } catch (e) {}
-            }
+            if (!allMsgs[roomId]) allMsgs[roomId] = [];
+            allMsgs[roomId].push({
+                id: `ai_${Date.now()}`,
+                senderUsername: 'vex_ai',
+                senderDisplay: 'VEX AI',
+                senderAvatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=VexAI',
+                text: reply,
+                ts: Date.now()
+            });
+            writeJson(STORAGE_MESSAGES_KEY, allMsgs);
+            if (getRoomId() === roomId) renderRoomMessages(roomId);
         }
 
-        function generateVexAiReply(prompt) {
-            const clean = prompt.trim();
-            if (/^[0-9+\-*/().\s]+$/.test(clean) && /[0-9]/.test(clean)) {
-                try {
-                    const result = Function(`"use strict"; return (${clean})`)();
-                    if (typeof result === 'number' && !isNaN(result)) {
-                        return `The answer to \`${clean}\` is **${result}**!`;
-                    }
-                } catch (e) {}
-            }
-            const lower = clean.toLowerCase();
-            if (lower.includes('minecraft')) return 'Click **VEX Arcade** on the left rail to launch the built-in 3D Minecraft 1.8 Voxel engine or the MC 1.8.8 web portal!';
-            if (lower.includes('friend') || lower.includes('landon')) return 'Go to **Friends → Add Friend**, type `landon`, and click **Send Friend Request**. It will trigger the notification bell!';
-            return `Got it! You said: "${clean}". Need help with math, adding friends, or launching VEX Arcade?`;
-        }
-
-        // ==================== USER SETTINGS & MODALS ====================
-        function handleSettingsAvatarUpload(e) {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                pendingSettingsAvatarDataUrl = reader.result;
-                showToast('Photo Ready', 'Click Save Changes to update your profile picture!');
-            };
-            reader.readAsDataURL(file);
-        }
-
+        // ==================== SETTINGS & MODALS ====================
         function openUserSettingsModal() {
             if (!appState.currentUser) return;
             pendingSettingsAvatarDataUrl = '';
             document.getElementById('settings-displayname').value = appState.currentUser.displayName;
             document.getElementById('settings-bio').value = appState.currentUser.bio || '';
             document.getElementById('settings-sound-toggle').checked = appState.soundEnabled;
-            const savedCfg = readJson(STORAGE_SUPABASE_CFG_KEY, null);
-            document.getElementById('settings-sb-url').value = savedCfg?.url || DEFAULT_SUPABASE_CONFIG.url || '';
-            document.getElementById('settings-sb-key').value = savedCfg?.anonKey || DEFAULT_SUPABASE_CONFIG.anonKey || '';
-            updateCloudStatusUi(Boolean(supabaseClient), supabaseClient ? 'Supabase Live Multi-User Connected' : 'Local Mode');
+
+            const savedCfg = readJson(STORAGE_SUPABASE_CFG_KEY, null) || DEFAULT_SUPABASE_CONFIG;
+            document.getElementById('settings-sb-url').value = savedCfg?.url || '';
+            document.getElementById('settings-sb-key').value = savedCfg?.anonKey || '';
             document.getElementById('settings-modal').classList.remove('hidden');
         }
 
         function saveUserSettings() {
             if (!appState.currentUser) return;
-            const newDisp = document.getElementById('settings-displayname').value.trim();
+            const newName = document.getElementById('settings-displayname').value.trim();
             const newBio = document.getElementById('settings-bio').value.trim();
             appState.soundEnabled = document.getElementById('settings-sound-toggle').checked;
 
-            if (newDisp) appState.currentUser.displayName = newDisp;
+            if (newName) appState.currentUser.displayName = newName;
             appState.currentUser.bio = newBio;
             if (pendingSettingsAvatarDataUrl) {
                 appState.currentUser.avatar = pendingSettingsAvatarDataUrl;
-                pendingSettingsAvatarDataUrl = '';
             }
             persistCurrentUser();
-            syncUserProfileToCloud(appState.currentUser);
 
-            document.getElementById('dock-user-avatar').src = appState.currentUser.avatar;
             document.getElementById('dock-user-display').textContent = appState.currentUser.displayName;
+            document.getElementById('dock-user-avatar').src = appState.currentUser.avatar;
             renderRightRoster();
             closeModal('settings-modal');
-            showToast('Settings Saved', 'Your VEX profile has been updated & synced!');
+            showToast('Profile Updated', 'Your display name, bio, and avatar have been saved!');
         }
 
         function closeModal(id) {
@@ -2052,62 +2108,69 @@
             if (el) el.classList.add('hidden');
         }
 
-        // ==================== VEX ARCADE & MINECRAFT 1.8 ====================
+        // ==================== VEX ARCADE & 3D VOXEL ENGINE ====================
         function openArcadeView() {
             appState.activeView = 'arcade';
             document.getElementById('view-friends').classList.add('hidden');
             document.getElementById('view-chat').classList.add('hidden');
             document.getElementById('view-arcade').classList.remove('hidden');
+
             document.getElementById('top-header-left').innerHTML = `
                 <span class="font-bold text-white text-sm flex items-center gap-2">
-                    <span class="text-[#FF5500]">🎮</span> VEX Arcade & Minecraft 1.8
+                    <span class="text-[#FF5500]">🎮</span> VEX Arcade & Minecraft 1.8 Hub
                 </span>
             `;
         }
 
-        function stopArcadeLoops() {
-            if (voxelAnimId) { cancelAnimationFrame(voxelAnimId); voxelAnimId = null; }
-            if (snakeIntervalId) { clearInterval(snakeIntervalId); snakeIntervalId = null; }
+        function stopActiveArcadeEngines() {
+            if (voxelAnimId) {
+                cancelAnimationFrame(voxelAnimId);
+                voxelAnimId = null;
+            }
+            if (snakeIntervalId) {
+                clearInterval(snakeIntervalId);
+                snakeIntervalId = null;
+            }
         }
 
         function launchWebPortal(url, title) {
-            stopArcadeLoops();
+            stopActiveArcadeEngines();
             document.getElementById('arcade-welcome').classList.add('hidden');
             document.getElementById('arcade-canvas-mount').classList.add('hidden');
-            const frame = document.getElementById('arcade-iframe');
-            frame.classList.remove('hidden');
-            frame.src = url;
-            showToast('Launching Portal', `Loading ${title}...`);
+            const iframe = document.getElementById('arcade-iframe');
+            iframe.classList.remove('hidden');
+            iframe.src = url;
+            showToast(`Launching ${title}`, 'Tip: Click Fullscreen for the best gaming view.');
         }
 
         function toggleArcadeFullscreen() {
             const stage = document.getElementById('arcade-stage');
             if (!document.fullscreenElement) {
-                stage.requestFullscreen().catch(() => {});
+                stage.requestFullscreen?.().catch(() => {});
             } else {
-                document.exitFullscreen().catch(() => {});
+                document.exitFullscreen?.().catch(() => {});
             }
         }
 
         function launchBuiltInVoxel() {
-            stopArcadeLoops();
+            stopActiveArcadeEngines();
             document.getElementById('arcade-welcome').classList.add('hidden');
             document.getElementById('arcade-iframe').classList.add('hidden');
             const mount = document.getElementById('arcade-canvas-mount');
             mount.classList.remove('hidden');
             mount.innerHTML = `
-                <div class="absolute top-3 left-3 z-10 bg-black/70 px-3 py-1.5 rounded-lg text-[11px] text-white border border-white/10">
-                    <strong>Minecraft 1.8 Voxel Sandbox</strong> • Drag to orbit • Click block to add Grass/Stone
+                <div class="absolute top-3 left-3 z-10 bg-black/70 backdrop-blur px-3 py-1.5 rounded-lg text-[11px] text-white border border-white/10">
+                    <strong>Minecraft 1.8 Voxel Sandbox</strong> • Drag to orbit • Click block to place/break
                 </div>
             `;
 
-            if (typeof THREE === 'undefined') {
-                mount.innerHTML += `<div class="p-8 text-center text-xs text-red-400">3D engine loading... please retry in a moment.</div>`;
+            if (!window.THREE) {
+                mount.innerHTML += `<div class="p-6 text-xs text-red-400">Three.js engine unavailable offline.</div>`;
                 return;
             }
 
             const scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x78A7FF);
+            scene.background = new THREE.Color(0x78a7ff);
             const camera = new THREE.PerspectiveCamera(60, mount.clientWidth / Math.max(1, mount.clientHeight), 0.1, 1000);
             camera.position.set(10, 10, 10);
             camera.lookAt(0, 0, 0);
@@ -2116,112 +2179,102 @@
             renderer.setSize(mount.clientWidth, mount.clientHeight);
             mount.appendChild(renderer.domElement);
 
-            const light = new THREE.DirectionalLight(0xffffff, 1.1);
-            light.position.set(10, 20, 10);
-            scene.add(light);
-            scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+            dirLight.position.set(12, 20, 10);
+            scene.add(dirLight);
 
-            const geo = new THREE.BoxGeometry(1, 1, 1);
-            const grassMat = new THREE.MeshLambertMaterial({ color: 0x55AA44 });
-            const dirtMat = new THREE.MeshLambertMaterial({ color: 0x8B5A2B });
-            const blocks = [];
+            const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+            const grassMat = new THREE.MeshLambertMaterial({ color: 0x4caf50 });
+            const stoneMat = new THREE.MeshLambertMaterial({ color: 0x8d8d8d });
+            const orangeMat = new THREE.MeshLambertMaterial({ color: 0xff5500 });
 
             for (let x = -4; x <= 4; x++) {
                 for (let z = -4; z <= 4; z++) {
-                    const h = Math.round(Math.sin(x * 0.5) * Math.cos(z * 0.5));
-                    const cube = new THREE.Mesh(geo, h >= 0 ? grassMat : dirtMat);
-                    cube.position.set(x, h, z);
+                    const cube = new THREE.Mesh(boxGeo, (Math.abs(x) === 4 || Math.abs(z) === 4) ? stoneMat : grassMat);
+                    cube.position.set(x, 0, z);
                     scene.add(cube);
-                    blocks.push(cube);
                 }
             }
+            const beacon = new THREE.Mesh(boxGeo, orangeMat);
+            beacon.position.set(0, 1, 0);
+            scene.add(beacon);
 
             let angle = 0.6;
-            let isDragging = false;
+            let dragging = false;
             let prevX = 0;
-
-            renderer.domElement.addEventListener('mousedown', e => { isDragging = true; prevX = e.clientX; });
-            window.addEventListener('mouseup', () => { isDragging = false; });
-            renderer.domElement.addEventListener('mousemove', e => {
-                if (!isDragging) return;
+            renderer.domElement.addEventListener('mousedown', (e) => { dragging = true; prevX = e.clientX; });
+            window.addEventListener('mouseup', () => { dragging = false; });
+            window.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
                 angle += (e.clientX - prevX) * 0.01;
                 prevX = e.clientX;
-            });
-
-            renderer.domElement.addEventListener('click', () => {
-                const bx = Math.floor(Math.random() * 7) - 3;
-                const bz = Math.floor(Math.random() * 7) - 3;
-                const cube = new THREE.Mesh(geo, grassMat);
-                cube.position.set(bx, 2, bz);
-                scene.add(cube);
             });
 
             function animate() {
                 voxelAnimId = requestAnimationFrame(animate);
                 camera.position.x = Math.cos(angle) * 13;
                 camera.position.z = Math.sin(angle) * 13;
-                camera.lookAt(0, 0, 0);
+                camera.lookAt(0, 0.5, 0);
                 renderer.render(scene, camera);
             }
             animate();
         }
 
         function launchBuiltInSnake() {
-            stopArcadeLoops();
+            stopActiveArcadeEngines();
             document.getElementById('arcade-welcome').classList.add('hidden');
             document.getElementById('arcade-iframe').classList.add('hidden');
             const mount = document.getElementById('arcade-canvas-mount');
             mount.classList.remove('hidden');
-            mount.innerHTML = `<canvas id="vex-snake-canvas" class="w-full h-full block"></canvas>`;
-
-            const canvas = document.getElementById('vex-snake-canvas');
+            mount.innerHTML = `
+                <div class="w-full h-full flex flex-col items-center justify-center p-4">
+                    <div class="text-xs font-bold text-[#FF5500] mb-2">NEON CYBER SNAKE • Use Arrow Keys</div>
+                    <canvas id="snake-canvas" width="360" height="360" class="rounded-xl border border-[#FF5500]/40 bg-[#14151A]"></canvas>
+                </div>
+            `;
+            const canvas = document.getElementById('snake-canvas');
             const ctx = canvas.getContext('2d');
-            canvas.width = mount.clientWidth || 600;
-            canvas.height = mount.clientHeight || 400;
-
-            let snake = [{ x: 10, y: 10 }];
+            let snake = [{ x: 9, y: 9 }];
             let dir = { x: 1, y: 0 };
-            let food = { x: 15, y: 10 };
-            let score = 0;
+            let food = { x: 14, y: 9 };
 
-            window.onkeydown = (e) => {
+            const keyHandler = (e) => {
                 if (e.key === 'ArrowUp' && dir.y === 0) dir = { x: 0, y: -1 };
                 if (e.key === 'ArrowDown' && dir.y === 0) dir = { x: 0, y: 1 };
                 if (e.key === 'ArrowLeft' && dir.x === 0) dir = { x: -1, y: 0 };
                 if (e.key === 'ArrowRight' && dir.x === 0) dir = { x: 1, y: 0 };
             };
+            window.addEventListener('keydown', keyHandler);
 
             snakeIntervalId = setInterval(() => {
-                const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-                const cols = Math.floor(canvas.width / 20);
-                const rows = Math.floor(canvas.height / 20);
-                if (head.x < 0 || head.y < 0 || head.x >= cols || head.y >= rows) {
-                    snake = [{ x: 10, y: 10 }];
-                    dir = { x: 1, y: 0 };
-                    score = 0;
-                    return;
-                }
+                const head = { x: (snake[0].x + dir.x + 18) % 18, y: (snake[0].y + dir.y + 18) % 18 };
                 snake.unshift(head);
                 if (head.x === food.x && head.y === food.y) {
-                    score += 10;
-                    food = { x: Math.floor(Math.random() * Math.max(5, cols - 2)), y: Math.floor(Math.random() * Math.max(5, rows - 2)) };
+                    food = { x: Math.floor(Math.random() * 18), y: Math.floor(Math.random() * 18) };
                 } else {
                     snake.pop();
                 }
-
-                ctx.fillStyle = '#0E0F13';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = '#FF5500';
-                snake.forEach(s => ctx.fillRect(s.x * 20, s.y * 20, 18, 18));
+                ctx.fillStyle = '#14151A';
+                ctx.fillRect(0, 0, 360, 360);
                 ctx.fillStyle = '#10B981';
-                ctx.fillRect(food.x * 20, food.y * 20, 18, 18);
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = 'bold 14px Inter';
-                ctx.fillText(`NEON SNAKE • Score: ${score} (Use Arrow Keys)`, 16, 26);
-            }, 100);
+                ctx.fillRect(food.x * 20 + 2, food.y * 20 + 2, 16, 16);
+                ctx.fillStyle = '#FF5500';
+                snake.forEach(seg => ctx.fillRect(seg.x * 20 + 1, seg.y * 20 + 1, 18, 18));
+            }, 115);
         }
 
-        // ==================== CROSS-TAB STORAGE LISTENER & BOOT ====================
+        // ==================== GLOBAL LISTENERS & BOOT ====================
+        document.addEventListener('click', (e) => {
+            const pop = document.getElementById('notif-popover');
+            const btn = document.getElementById('notif-bell-btn');
+            if (pop && !pop.classList.contains('hidden')) {
+                if (!pop.contains(e.target) && btn && !btn.contains(e.target)) {
+                    pop.classList.add('hidden');
+                }
+            }
+        });
+
         window.addEventListener('storage', (e) => {
             if (!appState.currentUser) return;
             if (e.key === STORAGE_INBOX_KEY) {
@@ -2231,21 +2284,15 @@
             }
         });
 
-        function bootVexChat() {
+        window.onload = async function () {
+            await initCloudSync();
             renderSavedAccountsList();
             const savedUsername = readJson(STORAGE_SESSION_KEY, null);
-            const usersMap = readJson(STORAGE_USERS_KEY, {});
-            if (savedUsername && usersMap[savedUsername]) {
-                completeLogin(usersMap[savedUsername]);
+            const users = readJson(STORAGE_USERS_KEY, {});
+            if (savedUsername && users[savedUsername]) {
+                loginWithUserObject(users[savedUsername]);
             }
-            initCloudSync();
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', bootVexChat);
-        } else {
-            bootVexChat();
-        }
+        };
     </script>
 </body>
 </html>
